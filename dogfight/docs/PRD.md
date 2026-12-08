@@ -1,0 +1,292 @@
+# Dogfight — Product Requirements Document (PRD)
+
+| | |
+|---|---|
+| **Product** | Dogfight: weekly quota-game manager for Inverness Country Club (ICC) |
+| **Version** | 1.0 (MVP / Release 1) |
+| **Owner** | Craig Butler (product owner and game administrator) |
+| **Status** | Draft for review. See [Open questions](#11-open-questions-decisions-needed) |
+| **Companion docs** | [ARCHITECTURE.md](ARCHITECTURE.md) • [BACKLOG.md](BACKLOG.md) • [TEST_PLAN.md](TEST_PLAN.md) • [SECURITY_PLAN.md](SECURITY_PLAN.md) • [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
+
+> **For GitHub Copilot:** this document is the source of truth for *what* to build. Business rules are numbered (`BR-xx`) and must be cited in code comments, tests and PR descriptions. The executable version of every rule is in [`reference/dogfight_rules.py`](reference/dogfight_rules.py), and its expected outputs are in [`reference/golden_vectors.json`](reference/golden_vectors.json). If this PRD and the reference file disagree, **stop and ask**. Do not guess.
+
+---
+
+## 1. Problem and outcome
+
+The weekly ICC "Dogfight" is run on paper: an admin hand-builds foursomes, calculates each player's handicap and quota, collects $20 buy-ins, tracks Blue Plate claims by word of mouth, and totals cards after the round. Mistakes in quota or payout math cost money and goodwill.
+
+**Outcome:** one app, on phone, iPad and browser, that:
+1. sets up the game in under 10 minutes,
+2. calculates every quota and payout exactly,
+3. shows a live leaderboard during the round, and
+4. produces a trusted, auditable result when the game closes.
+
+### Success measures
+| Measure | Target |
+|---|---|
+| Admin time to set up a 5-foursome game | ≤ 10 minutes |
+| Scoring and payout math errors | **0** (enforced by golden-vector tests) |
+| Players who enter scores in-app (vs. paper) | ≥ 70% by week 6 |
+| Leaderboard freshness during play | ≤ 30 seconds |
+| Weekend availability (Sat/Sun 6 AM–8 PM) | ≥ 99.5% |
+
+---
+
+## 2. Users and roles
+
+| Role | Who | Can do | Cannot do |
+|---|---|---|---|
+| **Game Admin** | 1–3 club organizers | Everything: roster, course, game setup, quotas, groups, payments, payouts, corrections, close game | — |
+| **Player** | Club members in the game | View home, leaderboard, own group; enter and edit **own** scores until posted; claim Blue Plates; view own profile | See other players' email; change handicaps, tees, quotas or groups; edit another player's card (unless group scorer, see Q-04) |
+| **Viewer** (optional) | Clubhouse TV / spectators | Read-only leaderboard via a share link | Anything else |
+
+Authorization is **enforced on the server** for every request. Hiding a button in the UI is not security.
+
+---
+
+## 3. Glossary
+
+| Term | Definition |
+|---|---|
+| **Handicap Index (HI)** | The player's USGA/GHIN index, for example 11.6 (plus handicaps such as +2.1 are stored as −2.1) |
+| **Course Handicap (CH)** | Strokes for a specific tee, derived from HI, slope, course rating and par (BR-02) |
+| **Quota** | Points a player must earn: `36 − CH` (BR-03), split into front and back quotas |
+| **Points** | Earned per hole from gross score vs. par (BR-01) |
+| **Net (+/−)** | Points earned minus quota, per nine and for the round |
+| **Pace** | Live-only measure: points earned − quota × (holes played ÷ 18) |
+| **Foursome / Group** | Up to 4 players sharing a tee time |
+| **Blue Plate** | Side award on specific holes (closest to pin, longest putt), $12 each |
+| **Random Pair** | Two players drawn at random from the whole field whose net scores are combined |
+| **Posted** | A player has submitted a complete 18-hole card; it becomes read-only to them |
+| **Finalized** | Admin has locked the groups and quotas; emails go out |
+| **Closed** | Admin has confirmed results and payouts; the game becomes history |
+
+---
+
+## 4. Business rules (the heart of the app)
+
+> All math lives in one pure C# library (`Dogfight.Domain`) with no database, UI or clock dependencies, and it is tested against the golden vectors.
+
+### BR-01 Hole points (gross score vs. par)
+| Result | Strokes vs. par | Points |
+|---|---|---|
+| Hole in one | strokes = 1 (any par) | **32** (overrides all other results) |
+| Albatross / double eagle | −3 (or better, if not a hole in one) | 16 |
+| Eagle | −2 | 8 |
+| Birdie | −1 | 4 |
+| Par | 0 | 2 |
+| Bogey | +1 | 1 |
+| Double bogey or worse | ≥ +2 | 0 |
+
+- BR-01a: Scores are **gross**. The handicap is already reflected in the quota, so no strokes are subtracted per hole.
+- BR-01b: Valid strokes per hole are 1–15. An empty value means "not played yet", never 0.
+
+### BR-02 Course handicap (World Handicap System)
+`CH = HI × (Slope ÷ 113) + (Course Rating − Par)`, rounded to the nearest whole number, with .5 rounding away from zero (implemented as `MidpointRounding.AwayFromZero` on `decimal`; see golden vectors).
+- Calculated from the **tee the player is playing that week**, not the preferred tee.
+- The admin may override CH for a game. Overrides are flagged in the UI and recorded in the audit log.
+
+### BR-03 Quota
+- `Quota = QuotaBase − CH` with `QuotaBase = 36` (configurable per game).
+- BR-03a: The quota is never below 0. A quota of 0 triggers a warning to the admin.
+- BR-03b: Front quota = `floor(Quota ÷ 2)`, back quota = `Quota − Front` (an odd point goes to the **back** nine, configurable; see Q-01).
+- BR-03c: Plus handicaps produce quotas above 36, which is valid.
+- BR-03d: Quota values are **snapshotted** when groups are finalized. Later roster changes never alter a finalized game.
+
+### BR-04 Round result
+- `FrontNet = FrontPoints − FrontQuota`, `BackNet = BackPoints − BackQuota`, `TotalNet = FrontNet + BackNet`.
+- **Worked example (golden vector `brief-worked-example`):** quota 20 (10/10). Front: 5 pars, 1 bogey, 3 doubles = 11 points → **+1**. Back: 3 pars, 1 birdie, 4 bogeys, 1 double = 14 points → **+4**. Round = **+5**.
+- Ranking: highest `TotalNet` wins. Ties are handled by BR-09.
+
+### BR-05 Live leaderboard
+- Sorted by **Pace** (points − quota × holes played ÷ 18, one decimal place). After a player posts, Pace equals `TotalNet`.
+- Shows position (with "T" for ties), player, tee, group, thru, points, quota, front net (after 9), pace and estimated winnings.
+
+### BR-06 Blue Plates
+- Configured per course and game: hole, type (closest to pin / longest putt), "GIR required" flag and amount (default $12).
+- ICC defaults: holes 2 (CTP, GIR), 3 (CTP), 6 (CTP), 8 (CTP, GIR), 11 (CTP), 13 (CTP), 14 (CTP, GIR), 18 (longest putt, GIR).
+- BR-06a: A player claims a plate from their scorecard. **The most recent claim becomes the current leader** (later groups can beat earlier ones). Every claim is kept in history with a timestamp.
+- BR-06b: A player can claim only on a hole they have scored. If GIR is required, the app asks "Did you hit the green in regulation?" (yes is required to claim).
+- BR-06c: The admin confirms or overrides the winner of every plate before close.
+- BR-06d: An unclaimed plate pays $0 and its money **rolls into the main pot** (see Q-05).
+
+### BR-07 Pot and payouts
+1. `Pot = PaidPlayers × BuyIn` (only players marked **paid** count; default buy-in $20).
+2. `BluePlateTotal = PlatesAwarded × $12`.
+3. `Remainder = Pot − BluePlateTotal`, then split into three equal **thirds** (rounded down to the cent):
+   - **Overall winner:** highest `TotalNet` → 1 third
+   - **Front-nine pair:** highest combined front net of a random pair → 1 third, split 50/50
+   - **Back-nine pair:** highest combined back net of a random pair → 1 third, split 50/50
+4. Ties split the prize evenly (BR-09). Leftover rounding pennies go to the overall winner (Q-06).
+5. If `BluePlateTotal > Pot`, the app blocks closing and asks the admin to resolve it.
+6. Payouts are calculated **only on the server**, are deterministic, and are stored with the inputs used.
+
+Golden example: 18 paid × $20 = $360; 8 plates = $96; remainder $264; each third $88.00; each pair player $44.00.
+
+### BR-08 Random pairs
+- Generated by the admin after groups are finalized, using a cryptographically secure random generator. The seed and timestamp are stored for audit and the draw can be re-run by the admin until the first tee time.
+- Pairs ignore foursomes (anyone can be paired with anyone).
+- If the field is odd, see Q-03. Recommended default: the unpaired player gets a **blind-draw** partner (another randomly drawn player's net is counted a second time). If that pair wins, the real player receives their half and the blind-draw half goes to the overall winner.
+- Pair score = sum of both players' **net** (front, back). Net is used so handicaps stay fair (Q-02).
+
+### BR-09 Ties
+Default: tied winners split the prize evenly. An optional tie-breaker (back-nine net, then last 6, last 3, last hole) can be enabled per game (Q-07).
+
+### BR-10 Foursome auto-generation
+1. Sort selected players by tee (Blue → White → Silver → Gold → Green), then by HI.
+2. Fill groups in order, using as many groups of 4 as possible and the rest as groups of 3 (for example 18 players = 4/4/4/3/3). Never create a group of 1 or 2, except a 5-player field (3 + 2).
+3. Assign tee times from the start time at a configurable interval (default 10 minutes; valid window 7:00 AM–6:00 PM).
+4. Limits: maximum 24 groups and 96 players per game.
+5. The admin can drag and drop players between groups, change tees, override CH or quota, and add or remove tee times until **Finalize**.
+
+### BR-11 Game lifecycle (state machine)
+`Draft → Finalized → In Progress → Scoring Closed → Closed`
+- **Draft:** everything editable by the admin.
+- **Finalize:** validates (every player has a tee, CH and quota; no group > 4), snapshots quotas, sends emails (BR-12), and locks groups.
+- **In Progress:** starts at the first tee time. Players enter scores. The admin may still correct anything (audited).
+- **Scoring Closed:** the admin closes scoring. Players can no longer edit. The admin reviews plates, payments and payouts.
+- **Closed:** results published to history and season standings. Read-only. The admin can reopen with a reason (audited).
+
+### BR-12 Notifications
+On Finalize, each player receives an email with date, course, tee time, group members, tee box, course handicap and quota (front/back), plus a sign-in link. Emails are sent through an outbox so a failure never blocks finalizing, and the admin sees the send status per player.
+
+### BR-13 Score entry
+- A player edits their own card freely until they **Post** (requires all 18 holes). After posting, only the admin can change it.
+- Entry works **offline**. Scores queue on the device and sync when signal returns. If two devices edit the same hole, the server keeps the latest save, records both, and shows a conflict to the admin (Q-04).
+
+### BR-14 Season standings
+Cumulative `TotalNet` of all **closed** games in the season (calendar year by default). Columns: rank, player, rounds, total +/−, last week.
+
+---
+
+## 5. Functional requirements by page
+
+Screens are illustrated in [`mockups/`](mockups). Mockups show intent and layout only, not pixel specifications.
+
+### 5.1 Home (`/`): all users — mockup `01-home-*.png`
+- FR-H1 Current game card for today's or the next scheduled game: name, course, date, first tee, players, groups, pot, paid count and status.
+- FR-H2 "My round" card for a signed-in player: tee time, group, tee, CH, quota (F/B), group members and random-pair partner.
+- FR-H3 Season standings (BR-14), with the signed-in player highlighted.
+- FR-H4 Recent games list (date, pot, winner, winning net) linking to the full results.
+
+### 5.2 Players (`/admin/players`): admin only — mockup `02-players-light.png`
+- FR-P1 Master roster: first and last name, GHIN number (optional), Handicap Index, preferred tee, email, active flag.
+- FR-P2 Add, edit and deactivate (soft delete; history is kept). Search by name or GHIN number and filter by tee.
+- FR-P3 Email is returned by the API **only** to admins.
+- FR-P4 Validation: names 1–50 characters; HI between −10.0 and 54.0 (one decimal); valid unique email; tee from the course's tee list.
+- FR-P5 (Phase 2) Import or refresh from the USGA GHIN API, shown as disabled with a "Phase 2" label.
+
+### 5.3 Game Setup (`/admin/games/{id}/setup`): admin only — mockup `03-game-setup-light.png`
+A five-step wizard: **Details → Players → Foursomes → Awards & Pairs → Finalize**.
+- FR-G1 Details: date, course, game type (Dogfight only in v1; the data model supports more), buy-in, quota base, first tee time and interval.
+- FR-G2 Players: pick from the roster; week tee defaults to the preferred tee and can be changed per game.
+- FR-G3 Foursomes: auto-generate (BR-10), drag and drop (mouse, touch **and keyboard**), add or remove tee times, inline override of tee, CH and quota.
+- FR-G4 Awards & Pairs: confirm Blue Plates for this game, then generate random pairs (BR-08).
+- FR-G5 Finalize: show a checklist (validation results plus unpaid players warning), then lock and email (BR-11, BR-12).
+- FR-G6 Autosave drafts. If two admins edit at once, the app detects the conflict (optimistic concurrency) and prevents silent overwrites.
+
+### 5.4 Course & Awards (`/admin/course`): admin only — mockup `04-course-awards-light.png`
+- FR-C1 ICC is seeded: 18 holes (par, stroke index, yardage per tee) and 5 tees (Blue, White, Silver, Gold, Green) with rating, slope and par per tee. **The official ICC scorecard values must be entered before go-live** (the mockup shows sample values).
+- FR-C2 Blue Plate templates per course (BR-06) that are copied into each new game and editable per game.
+- FR-C3 Game-type settings: buy-in default, quota base, odd-quota rule and tie rule.
+- FR-C4 (Phase 2) Import courses from GHIN.
+
+### 5.5 My Scorecard (`/games/{id}/scorecard`): player — mockup `05-scorecard-mobile.png`
+- FR-S1 Two views: **hole-by-hole** (large touch targets with +/− steppers, designed for one-handed use on the course) and **full card** (traditional scorecard grid).
+- FR-S2 Each entry immediately shows points and a label (for example "Bogey • 1 pt") using BR-01. The server recalculates authoritatively.
+- FR-S3 Shows running front/back points vs. quota, To-Quota and Pace.
+- FR-S4 Shows group members' scores as read-only (to support a group scorer later; see Q-04).
+- FR-S5 Blue Plate claim on eligible holes (BR-06).
+- FR-S6 Post round after 18 holes, with a confirmation summary. The card becomes read-only.
+- FR-S7 Offline entry with a visible sync status (Saved • Pending • Conflict).
+- FR-S8 Post-round entry from a paper card: the full-card view lets a player type all 18 scores quickly.
+
+### 5.6 Leaderboard (`/games/{id}/leaderboard`): all users — mockup `06-leaderboard-*.png`
+- FR-L1 TV-style board (BR-05), refreshing at least every 15 seconds and showing when it last updated.
+- FR-L2 Pot summary: total pot, paid count, Blue Plate total, overall-winner share and pair share.
+- FR-L3 Blue Plate leaders panel (current leader per hole and the time claimed).
+- FR-L4 Random pairs panel ranked by combined pace or net.
+- FR-L5 Estimated winnings column (provisional until the game is closed).
+- FR-L6 Optional large-type "Clubhouse TV" mode for iPad or TV (read-only share link).
+
+### 5.7 Payouts (`/admin/games/{id}/payouts`): admin only — mockup `07-payouts-light.png`
+- FR-$1 Buy-in tracker: paid toggle, method (Cash / Venmo / Pro shop / Other) and note per player. Every change is audited.
+- FR-$2 Payout calculation broken down line by line (BR-07) with plates awarded vs. unawarded.
+- FR-$3 Winners list (overall, front pair, back pair, Blue Plates) with amounts.
+- FR-$4 "Close & publish" (BR-11): results go to history and season standings, and an optional results email goes to players.
+- FR-$5 Export results to CSV.
+
+---
+
+## 6. Non-functional requirements
+
+| ID | Area | Requirement |
+|---|---|---|
+| NFR-01 | Devices | iPhone and Android (latest 2 OS versions), iPad, and the latest Chrome, Edge, Safari and Firefox. Responsive from 360 px to 1920 px wide. |
+| NFR-02 | Installable | Progressive Web App: Add to Home Screen, full-screen and app icon. No app-store release in v1. |
+| NFR-03 | Offline | Scorecard works with no signal for a full round and syncs automatically. |
+| NFR-04 | Performance | Largest Contentful Paint ≤ 2.5 s on mid-range phone over 4G; API p95 ≤ 300 ms; score save ≤ 500 ms (online). |
+| NFR-05 | Scale | 96 players, 3 admins and 20 viewers concurrently, with 10× headroom. |
+| NFR-06 | Availability | ≥ 99.5% during play windows. The database is backed up with point-in-time restore (minimum 7 days). |
+| NFR-07 | Accessibility | WCAG 2.2 AA: contrast, keyboard operation (including drag and drop), screen-reader labels, 44 px touch targets, and support for 200% text size. |
+| NFR-08 | Theming | Light and dark mode; follows the OS setting by default with a manual toggle that is remembered. |
+| NFR-09 | Security & privacy | See [SECURITY_PLAN.md](SECURITY_PLAN.md). Email addresses are visible to admins only, PII is minimized, and nothing sensitive is logged. |
+| NFR-10 | Auditability | Every admin change, score change, plate claim, payment toggle and payout is stored with who, when, before and after. |
+| NFR-11 | Maintainability | Domain rules isolated and 100% unit-tested; overall coverage ≥ 85% lines on the back end and ≥ 80% on the front end. |
+| NFR-12 | Time | All times shown in the club's time zone (America/Chicago), stored in UTC. |
+| NFR-13 | Cost | Runs on free or low-cost Azure tiers. Compute scales to zero outside play windows. |
+
+---
+
+## 7. Data model (logical)
+
+`Course` 1—* `Tee` (name, color, rating, slope, par, sort order) • `Course` 1—18 `Hole` (number, par, stroke index) • `Hole` 1—* `HoleYardage` (per tee)
+`Player` (first, last, email, ghin, handicap index, preferred tee, active)
+`Game` (date, course, game type, status, buy-in, quota base, odd-quota rule, first tee time, interval, rowversion)
+`Game` 1—* `TeeTime` 1—* `GamePlayer` (player, week tee, HI snapshot, CH, CH override flag, quota total/front/back snapshot, paid, pay method, posted at)
+`GamePlayer` 1—18 `HoleScore` (hole, strokes, points (calculated), entered by, entered at, device id)
+`Game` 1—* `BluePlate` (hole, type, GIR required, amount) 1—* `BluePlateClaim` (game player, claimed at, GIR attested, admin confirmed)
+`Game` 1—* `RandomPair` (player A, player B, draw id, seed hash)
+`Game` 1—1 `PayoutResult` (inputs JSON, outputs JSON, rules version, calculated at, closed by)
+`AuditEvent` (actor, action, entity, entity id, before JSON, after JSON, at, correlation id)
+`OutboxMessage` (type, payload, status, attempts, last error)
+
+---
+
+## 8. Scope
+
+**In v1 (Release 1):** all of section 5 for one course (ICC) and one game type (Dogfight), plus email notifications, PWA, offline scoring, light and dark mode, and an audit log.
+
+**Phase 2 candidates:** GHIN import (players, handicaps and courses; requires USGA API access), additional game types (Umbrella, Calcutta, Wolf, Skins), push notifications, online payment links (record only, no card storage), multi-club support, season awards and stats.
+
+**Out of scope:** handling money in the app (it only *tracks* payments), native app-store apps, GPS yardages and shot tracking.
+
+---
+
+## 9. Assumptions
+1. Gross scores are used and the handicap is applied through the quota only (standard quota-game format).
+2. One game per day per course.
+3. Players have an email address and a smartphone (or enter scores after the round, or the admin enters them).
+4. Course rating and slope per tee come from the official ICC scorecard or the USGA course database.
+5. Buy-ins are collected outside the app (cash, Venmo or pro shop).
+
+## 10. Constraints
+- No USGA GHIN API access today, so all GHIN features sit behind an interface that can be added later.
+- Built by one product owner with GitHub Copilot doing most of the coding, so simplicity and strong automated tests beat clever design.
+
+## 11. Open questions (decisions needed)
+Each has a **recommended default** that Copilot uses until you decide otherwise. Record the decision in `docs/adr/`.
+
+| ID | Question | Recommended default |
+|---|---|---|
+| Q-01 | With an odd quota, does the extra point go to the front or back nine? | Back nine (configurable) |
+| Q-02 | Random pairs and the overall winner: rank by **net** (points − quota) or raw points? | Net, so higher handicaps are not favored |
+| Q-03 | What happens with an odd number of players in the random draw? | Blind-draw partner (BR-08); admin can override |
+| Q-04 | Can one person (group scorer) enter scores for the whole foursome? | v1: each player enters their own; admin can enter for anyone. Group scorer is optional in Release 2 |
+| Q-05 | Unclaimed Blue Plates: roll into the main pot or carry over to next week? | Roll into this week's main pot |
+| Q-06 | Leftover rounding pennies, and should payouts round to whole dollars? | Pennies go to the overall winner; whole-dollar rounding is optional per game |
+| Q-07 | Ties: split or tie-break? | Split evenly |
+| Q-08 | The random-pair section mentions "highest overall", but the payout section pays only front and back. Is there an overall pair prize? | No overall pair prize (pays only front and back as in the payout rules) |
+| Q-09 | Do non-paid players still appear on the leaderboard and win prizes? | They play and appear, but are **ineligible** for prizes until marked paid |
+| Q-10 | Should the 18th-hole "longest putt" be confirmed by group members? | Admin confirms all plates before close (BR-06c) |

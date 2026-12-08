@@ -1,0 +1,391 @@
+{
+  "hole_points": [
+    {
+      "par": 3,
+      "strokes": 1,
+      "points": 32
+    },
+    {
+      "par": 3,
+      "strokes": 2,
+      "points": 4
+    },
+    {
+      "par": 3,
+      "strokes": 3,
+      "points": 2
+    },
+    {
+      "par": 3,
+      "strokes": 4,
+      "points": 1
+    },
+    {
+      "par": 3,
+      "strokes": 5,
+      "points": 0
+    },
+    {
+      "par": 3,
+      "strokes": 6,
+      "points": 0
+    },
+    {
+      "par": 3,
+      "strokes": 7,
+      "points": 0
+    },
+    {
+      "par": 4,
+      "strokes": 1,
+      "points": 32
+    },
+    {
+      "par": 4,
+      "strokes": 2,
+      "points": 8
+    },
+    {
+      "par": 4,
+      "strokes": 3,
+      "points": 4
+    },
+    {
+      "par": 4,
+      "strokes": 4,
+      "points": 2
+    },
+    {
+      "par": 4,
+      "strokes": 5,
+      "points": 1
+    },
+    {
+      "par": 4,
+      "strokes": 6,
+      "points": 0
+    },
+    {
+      "par": 4,
+      "strokes": 7,
+      "points": 0
+    },
+    {
+      "par": 4,
+      "strokes": 8,
+      "points": 0
+    },
+    {
+      "par": 5,
+      "strokes": 1,
+      "points": 32
+    },
+    {
+      "par": 5,
+      "strokes": 2,
+      "points": 16
+    },
+    {
+      "par": 5,
+      "strokes": 3,
+      "points": 8
+    },
+    {
+      "par": 5,
+      "strokes": 4,
+      "points": 4
+    },
+    {
+      "par": 5,
+      "strokes": 5,
+      "points": 2
+    },
+    {
+      "par": 5,
+      "strokes": 6,
+      "points": 1
+    },
+    {
+      "par": 5,
+      "strokes": 7,
+      "points": 0
+    },
+    {
+      "par": 5,
+      "strokes": 8,
+      "points": 0
+    },
+    {
+      "par": 5,
+      "strokes": 9,
+      "points": 0
+    }
+  ],
+  "course_handicap": [
+    {
+      "index": 10.4,
+      "slope": 131,
+      "rating": 71.2,
+      "par": 72,
+      "course_handicap": 11
+    },
+    {
+      "index": 0.0,
+      "slope": 131,
+      "rating": 71.2,
+      "par": 72,
+      "course_handicap": -1
+    },
+    {
+      "index": -2.1,
+      "slope": 135,
+      "rating": 72.8,
+      "par": 72,
+      "course_handicap": -2
+    },
+    {
+      "index": 18.5,
+      "slope": 125,
+      "rating": 69.8,
+      "par": 72,
+      "course_handicap": 18
+    },
+    {
+      "index": 25.3,
+      "slope": 118,
+      "rating": 67.9,
+      "par": 72,
+      "course_handicap": 22
+    },
+    {
+      "index": 36.0,
+      "slope": 113,
+      "rating": 72.0,
+      "par": 72,
+      "course_handicap": 36
+    },
+    {
+      "index": 12.5,
+      "slope": 113,
+      "rating": 72.0,
+      "par": 72,
+      "course_handicap": 13
+    },
+    {
+      "index": 13.5,
+      "slope": 113,
+      "rating": 72.0,
+      "par": 72,
+      "course_handicap": 14
+    }
+  ],
+  "quota": [
+    {
+      "course_handicap": -3,
+      "total": 39,
+      "front": 19,
+      "back": 20
+    },
+    {
+      "course_handicap": 0,
+      "total": 36,
+      "front": 18,
+      "back": 18
+    },
+    {
+      "course_handicap": 5,
+      "total": 31,
+      "front": 15,
+      "back": 16
+    },
+    {
+      "course_handicap": 12,
+      "total": 24,
+      "front": 12,
+      "back": 12
+    },
+    {
+      "course_handicap": 16,
+      "total": 20,
+      "front": 10,
+      "back": 10
+    },
+    {
+      "course_handicap": 21,
+      "total": 15,
+      "front": 7,
+      "back": 8
+    },
+    {
+      "course_handicap": 36,
+      "total": 0,
+      "front": 0,
+      "back": 0
+    },
+    {
+      "course_handicap": 40,
+      "total": 0,
+      "front": 0,
+      "back": 0
+    }
+  ],
+  "round": [
+    {
+      "name": "brief-worked-example",
+      "pars": [
+        4,
+        4,
+        3,
+        5,
+        4,
+        3,
+        4,
+        4,
+        5,
+        4,
+        3,
+        5,
+        3,
+        4,
+        4,
+        5,
+        4,
+        4
+      ],
+      "strokes": [
+        4,
+        4,
+        3,
+        6,
+        6,
+        5,
+        4,
+        6,
+        5,
+        4,
+        3,
+        6,
+        2,
+        5,
+        5,
+        6,
+        6,
+        4
+      ],
+      "quota": {
+        "total": 20,
+        "front": 10,
+        "back": 10
+      },
+      "front_points": 11,
+      "back_points": 14,
+      "front_net": 1,
+      "back_net": 4,
+      "total_net": 5
+    }
+  ],
+  "payouts": [
+    {
+      "paid_players": 16,
+      "buy_in": "20.00",
+      "blue_plates_awarded": 8,
+      "blue_plate_amount": "12.00",
+      "overall_winners": 1,
+      "pair_front_winning_pairs": 1,
+      "pair_back_winning_pairs": 1,
+      "pot": "320.00",
+      "blue_plate_total": "96.00",
+      "remainder": "224.00",
+      "third": "74.66",
+      "overall_each": "74.66",
+      "pair_front_each_player": "37.33",
+      "pair_back_each_player": "37.33",
+      "unallocated_rounding": "0.02"
+    },
+    {
+      "paid_players": 20,
+      "buy_in": "20.00",
+      "blue_plates_awarded": 8,
+      "blue_plate_amount": "12.00",
+      "overall_winners": 1,
+      "pair_front_winning_pairs": 1,
+      "pair_back_winning_pairs": 1,
+      "pot": "400.00",
+      "blue_plate_total": "96.00",
+      "remainder": "304.00",
+      "third": "101.33",
+      "overall_each": "101.33",
+      "pair_front_each_player": "50.66",
+      "pair_back_each_player": "50.66",
+      "unallocated_rounding": "0.03"
+    },
+    {
+      "paid_players": 24,
+      "buy_in": "20.00",
+      "blue_plates_awarded": 8,
+      "blue_plate_amount": "12.00",
+      "overall_winners": 1,
+      "pair_front_winning_pairs": 1,
+      "pair_back_winning_pairs": 1,
+      "pot": "480.00",
+      "blue_plate_total": "96.00",
+      "remainder": "384.00",
+      "third": "128.00",
+      "overall_each": "128.00",
+      "pair_front_each_player": "64.00",
+      "pair_back_each_player": "64.00",
+      "unallocated_rounding": "0.00"
+    },
+    {
+      "paid_players": 20,
+      "buy_in": "20.00",
+      "blue_plates_awarded": 6,
+      "blue_plate_amount": "12.00",
+      "overall_winners": 1,
+      "pair_front_winning_pairs": 1,
+      "pair_back_winning_pairs": 1,
+      "pot": "400.00",
+      "blue_plate_total": "72.00",
+      "remainder": "328.00",
+      "third": "109.33",
+      "overall_each": "109.33",
+      "pair_front_each_player": "54.66",
+      "pair_back_each_player": "54.66",
+      "unallocated_rounding": "0.03"
+    },
+    {
+      "paid_players": 20,
+      "buy_in": "20.00",
+      "blue_plates_awarded": 8,
+      "blue_plate_amount": "12.00",
+      "overall_winners": 2,
+      "pair_front_winning_pairs": 1,
+      "pair_back_winning_pairs": 1,
+      "pot": "400.00",
+      "blue_plate_total": "96.00",
+      "remainder": "304.00",
+      "third": "101.33",
+      "overall_each": "50.66",
+      "pair_front_each_player": "50.66",
+      "pair_back_each_player": "50.66",
+      "unallocated_rounding": "0.04"
+    },
+    {
+      "paid_players": 8,
+      "buy_in": "20.00",
+      "blue_plates_awarded": 8,
+      "blue_plate_amount": "12.00",
+      "overall_winners": 1,
+      "pair_front_winning_pairs": 1,
+      "pair_back_winning_pairs": 1,
+      "pot": "160.00",
+      "blue_plate_total": "96.00",
+      "remainder": "64.00",
+      "third": "21.33",
+      "overall_each": "21.33",
+      "pair_front_each_player": "10.66",
+      "pair_back_each_player": "10.66",
+      "unallocated_rounding": "0.03"
+    }
+  ]
+}
