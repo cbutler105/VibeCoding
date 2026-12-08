@@ -1,0 +1,88 @@
+/* Dogfight × Inverness Country Club: design tokens (source: docs/DESIGN_SYSTEM.md)
+   Copy to src/web/src/styles/tokens.css and import once in main.tsx.
+   Tailwind v4: the @theme block maps tokens to utilities (bg-navy, text-muted, border-grid, ...).
+   Never hard-code a hex value in a component; add a token here instead. */
+
+@import "@fontsource-variable/inter";            /* UI text (OFL) */
+@import "@fontsource/eb-garamond/500.css";        /* Club serif: headings, scorecard header (OFL) */
+@import "@fontsource/eb-garamond/600.css";
+
+:root {
+  color-scheme: light;
+  /* ICC brand: sampled from the printed scorecard and monogram */
+  --icc-navy: #1E2A55;          /* scorecard band, app bar, primary buttons */
+  --icc-navy-600: #2A3970;
+  --icc-navy-50: #EEF1F8;
+  --icc-charcoal: #2B2D36;      /* monogram fill */
+  --icc-keyline: #A3A6AE;       /* monogram outline / dividers on navy */
+  --icc-par-band: #D9DBDF;      /* the grey "Par" row */
+  --icc-paper: #F7F6F2;         /* card stock */
+
+  /* Semantic tokens (use these in components) */
+  --bg: var(--icc-paper);
+  --surface: #FFFFFF;
+  --surface-2: #F3F4F6;
+  --border: #DADDE3;
+  --grid: #3A3F4F;              /* scorecard cell lines (thin, like the printed card) */
+  --text: #161B2E;
+  --muted: #5A6275;
+  --nav: var(--icc-navy);
+  --nav-text: #FFFFFF;
+  --nav-muted: #B9C1DA;
+  --primary: var(--icc-navy);
+  --primary-text: #FFFFFF;
+  --accent: #1F7A4D;            /* success, active state */
+  --gold: #85670E;              /* money, Blue Plates, admin badge */
+  --positive: #1F7A4D;
+  --negative: #B42318;
+  --warn-bg: #FFF5DB; --warn-text: #6E5200;
+  --focus: #2A3970;
+  --highlight: #EEF1F8;
+
+  /* Tee colors (always shown with the tee name) */
+  --tee-blue: #1F4FA8; --tee-white: #FFFFFF; --tee-gold: #C9A227; --tee-silver: #A8ADB5; --tee-green: #2E7D4F;
+
+  --font-ui: "Inter Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-club: "EB Garamond", "Garamond", "Times New Roman", serif;
+  --radius-control: 8px; --radius-card: 12px; --radius-band: 18px;  /* the card's rounded navy band */
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0C1122;
+  --surface: #141B31;
+  --surface-2: #1A2340;
+  --border: #2A3556;
+  --grid: #3B4770;
+  --text: #E9ECF5;
+  --muted: #9AA4C0;
+  --nav: #0A0F1F;
+  --nav-text: #FFFFFF;
+  --nav-muted: #8C97B8;
+  --primary: #9DB0E8;           /* light navy reads well on dark surfaces */
+  --primary-text: #0C1122;
+  --accent: #46C486;
+  --gold: #E2BE57;
+  --positive: #46C486;
+  --negative: #FF7A6E;
+  --warn-bg: #2E2711; --warn-text: #F1D27A;
+  --focus: #9DB0E8;
+  --highlight: #1D2850;
+  --icc-par-band: #262F4D;
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
+  --color-border: var(--border); --color-grid: var(--grid); --color-text: var(--text); --color-muted: var(--muted);
+  --color-navy: var(--icc-navy); --color-nav: var(--nav); --color-primary: var(--primary); --color-primary-text: var(--primary-text);
+  --color-accent: var(--accent); --color-gold: var(--gold); --color-positive: var(--positive); --color-negative: var(--negative);
+  --color-par-band: var(--icc-par-band);
+  --color-tee-blue: var(--tee-blue); --color-tee-white: var(--tee-white); --color-tee-gold: var(--tee-gold);
+  --color-tee-silver: var(--tee-silver); --color-tee-green: var(--tee-green);
+  --font-sans: var(--font-ui); --font-club: var(--font-club);
+}
+
+/* Scores always use tabular lining figures */
+.tabular { font-variant-numeric: tabular-nums lining-nums; }
+/* Small-caps section labels, as on the card ("USGA COURSE & SLOPE RATINGS") */
+.club-label { font-family: var(--font-club); font-variant: small-caps; letter-spacing: .04em; }

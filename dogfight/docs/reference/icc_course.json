@@ -1,0 +1,698 @@
+{
+  "$schema": "./icc_course.schema.json",
+  "courseId": "icc",
+  "name": "Inverness Country Club",
+  "shortName": "ICC",
+  "established": 1973,
+  "address": "#1 Country Club Drive, Birmingham, AL 35242",
+  "phone": "205-991-8610",
+  "website": "https://www.iccalabama.com",
+  "source": {
+    "document": "ICC printed scorecard",
+    "revision": "4/26",
+    "capturedOn": "2026-12-08",
+    "verification": "Every per-hole yardage (all 9 tees, incl. combo tees) reconciles to the printed Out/In/Total; pars 36/35/71; both stroke-index rows are a 1-18 permutation."
+  },
+  "par": {
+    "out": 36,
+    "in": 35,
+    "total": 71
+  },
+  "holes": [
+    {
+      "number": 1,
+      "par": 4,
+      "strokeIndexMen": 3,
+      "strokeIndexLadies": 13,
+      "yards": {
+        "Blue": 388,
+        "Blue/White": 388,
+        "White": 383,
+        "White/Gold": 383,
+        "Gold": 358,
+        "Gold/Silver": 358,
+        "Silver": 306,
+        "Silver/Green": 306,
+        "Green": 279
+      }
+    },
+    {
+      "number": 2,
+      "par": 5,
+      "strokeIndexMen": 13,
+      "strokeIndexLadies": 5,
+      "yards": {
+        "Blue": 549,
+        "Blue/White": 549,
+        "White": 522,
+        "White/Gold": 493,
+        "Gold": 493,
+        "Gold/Silver": 459,
+        "Silver": 459,
+        "Silver/Green": 418,
+        "Green": 418
+      }
+    },
+    {
+      "number": 3,
+      "par": 3,
+      "strokeIndexMen": 17,
+      "strokeIndexLadies": 17,
+      "yards": {
+        "Blue": 169,
+        "Blue/White": 152,
+        "White": 152,
+        "White/Gold": 133,
+        "Gold": 133,
+        "Gold/Silver": 114,
+        "Silver": 114,
+        "Silver/Green": 114,
+        "Green": 114
+      }
+    },
+    {
+      "number": 4,
+      "par": 4,
+      "strokeIndexMen": 9,
+      "strokeIndexLadies": 11,
+      "yards": {
+        "Blue": 392,
+        "Blue/White": 371,
+        "White": 371,
+        "White/Gold": 335,
+        "Gold": 335,
+        "Gold/Silver": 310,
+        "Silver": 310,
+        "Silver/Green": 310,
+        "Green": 310
+      }
+    },
+    {
+      "number": 5,
+      "par": 4,
+      "strokeIndexMen": 1,
+      "strokeIndexLadies": 1,
+      "yards": {
+        "Blue": 424,
+        "Blue/White": 424,
+        "White": 398,
+        "White/Gold": 398,
+        "Gold": 370,
+        "Gold/Silver": 370,
+        "Silver": 344,
+        "Silver/Green": 314,
+        "Green": 314
+      }
+    },
+    {
+      "number": 6,
+      "par": 3,
+      "strokeIndexMen": 15,
+      "strokeIndexLadies": 15,
+      "yards": {
+        "Blue": 198,
+        "Blue/White": 198,
+        "White": 188,
+        "White/Gold": 188,
+        "Gold": 174,
+        "Gold/Silver": 174,
+        "Silver": 155,
+        "Silver/Green": 155,
+        "Green": 127
+      }
+    },
+    {
+      "number": 7,
+      "par": 4,
+      "strokeIndexMen": 5,
+      "strokeIndexLadies": 3,
+      "yards": {
+        "Blue": 411,
+        "Blue/White": 380,
+        "White": 380,
+        "White/Gold": 380,
+        "Gold": 343,
+        "Gold/Silver": 304,
+        "Silver": 304,
+        "Silver/Green": 304,
+        "Green": 304
+      }
+    },
+    {
+      "number": 8,
+      "par": 5,
+      "strokeIndexMen": 7,
+      "strokeIndexLadies": 7,
+      "yards": {
+        "Blue": 556,
+        "Blue/White": 533,
+        "White": 533,
+        "White/Gold": 533,
+        "Gold": 482,
+        "Gold/Silver": 482,
+        "Silver": 440,
+        "Silver/Green": 440,
+        "Green": 416
+      }
+    },
+    {
+      "number": 9,
+      "par": 4,
+      "strokeIndexMen": 11,
+      "strokeIndexLadies": 9,
+      "yards": {
+        "Blue": 394,
+        "Blue/White": 394,
+        "White": 375,
+        "White/Gold": 327,
+        "Gold": 327,
+        "Gold/Silver": 327,
+        "Silver": 292,
+        "Silver/Green": 292,
+        "Green": 292
+      }
+    },
+    {
+      "number": 10,
+      "par": 4,
+      "strokeIndexMen": 2,
+      "strokeIndexLadies": 8,
+      "yards": {
+        "Blue": 456,
+        "Blue/White": 432,
+        "White": 432,
+        "White/Gold": 432,
+        "Gold": 382,
+        "Gold/Silver": 382,
+        "Silver": 317,
+        "Silver/Green": 317,
+        "Green": 317
+      }
+    },
+    {
+      "number": 11,
+      "par": 3,
+      "strokeIndexMen": 14,
+      "strokeIndexLadies": 18,
+      "yards": {
+        "Blue": 176,
+        "Blue/White": 160,
+        "White": 160,
+        "White/Gold": 142,
+        "Gold": 142,
+        "Gold/Silver": 121,
+        "Silver": 121,
+        "Silver/Green": 121,
+        "Green": 121
+      }
+    },
+    {
+      "number": 12,
+      "par": 4,
+      "strokeIndexMen": 4,
+      "strokeIndexLadies": 10,
+      "yards": {
+        "Blue": 398,
+        "Blue/White": 398,
+        "White": 377,
+        "White/Gold": 377,
+        "Gold": 357,
+        "Gold/Silver": 357,
+        "Silver": 325,
+        "Silver/Green": 325,
+        "Green": 235
+      }
+    },
+    {
+      "number": 13,
+      "par": 3,
+      "strokeIndexMen": 8,
+      "strokeIndexLadies": 16,
+      "yards": {
+        "Blue": 194,
+        "Blue/White": 194,
+        "White": 183,
+        "White/Gold": 183,
+        "Gold": 166,
+        "Gold/Silver": 166,
+        "Silver": 123,
+        "Silver/Green": 123,
+        "Green": 123
+      }
+    },
+    {
+      "number": 14,
+      "par": 5,
+      "strokeIndexMen": 10,
+      "strokeIndexLadies": 2,
+      "yards": {
+        "Blue": 543,
+        "Blue/White": 543,
+        "White": 524,
+        "White/Gold": 524,
+        "Gold": 453,
+        "Gold/Silver": 383,
+        "Silver": 383,
+        "Silver/Green": 383,
+        "Green": 383
+      }
+    },
+    {
+      "number": 15,
+      "par": 4,
+      "strokeIndexMen": 12,
+      "strokeIndexLadies": 6,
+      "yards": {
+        "Blue": 422,
+        "Blue/White": 388,
+        "White": 388,
+        "White/Gold": 364,
+        "Gold": 364,
+        "Gold/Silver": 329,
+        "Silver": 329,
+        "Silver/Green": 329,
+        "Green": 298
+      }
+    },
+    {
+      "number": 16,
+      "par": 4,
+      "strokeIndexMen": 16,
+      "strokeIndexLadies": 12,
+      "yards": {
+        "Blue": 380,
+        "Blue/White": 380,
+        "White": 359,
+        "White/Gold": 359,
+        "Gold": 334,
+        "Gold/Silver": 307,
+        "Silver": 307,
+        "Silver/Green": 275,
+        "Green": 275
+      }
+    },
+    {
+      "number": 17,
+      "par": 4,
+      "strokeIndexMen": 6,
+      "strokeIndexLadies": 4,
+      "yards": {
+        "Blue": 455,
+        "Blue/White": 434,
+        "White": 434,
+        "White/Gold": 434,
+        "Gold": 386,
+        "Gold/Silver": 386,
+        "Silver": 368,
+        "Silver/Green": 368,
+        "Green": 327
+      }
+    },
+    {
+      "number": 18,
+      "par": 4,
+      "strokeIndexMen": 18,
+      "strokeIndexLadies": 14,
+      "yards": {
+        "Blue": 316,
+        "Blue/White": 300,
+        "White": 300,
+        "White/Gold": 288,
+        "Gold": 288,
+        "Gold/Silver": 261,
+        "Silver": 261,
+        "Silver/Green": 187,
+        "Green": 187
+      }
+    }
+  ],
+  "tees": [
+    {
+      "name": "Blue",
+      "sortOrder": 1,
+      "isCombo": false,
+      "activeByDefault": true,
+      "colors": [
+        "#1F4FA8"
+      ],
+      "yardage": {
+        "out": 3481,
+        "in": 3340,
+        "total": 6821
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 73.2,
+          "slope": 132,
+          "par": 71
+        },
+        "ladies": null
+      }
+    },
+    {
+      "name": "Blue/White",
+      "sortOrder": 2,
+      "isCombo": true,
+      "activeByDefault": false,
+      "colors": [
+        "#1F4FA8",
+        "#FFFFFF"
+      ],
+      "yardage": {
+        "out": 3389,
+        "in": 3229,
+        "total": 6618
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 72.3,
+          "slope": 131,
+          "par": 71
+        },
+        "ladies": null
+      },
+      "comboSource": [
+        "Blue",
+        "Blue",
+        "White",
+        "White",
+        "Blue",
+        "Blue",
+        "White",
+        "White",
+        "Blue",
+        "White",
+        "White",
+        "Blue",
+        "Blue",
+        "Blue",
+        "White",
+        "Blue",
+        "White",
+        "White"
+      ]
+    },
+    {
+      "name": "White",
+      "sortOrder": 3,
+      "isCombo": false,
+      "activeByDefault": true,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "yardage": {
+        "out": 3302,
+        "in": 3157,
+        "total": 6459
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 71.6,
+          "slope": 129,
+          "par": 71
+        },
+        "ladies": {
+          "courseRating": 77.7,
+          "slope": 138,
+          "par": 71
+        }
+      }
+    },
+    {
+      "name": "White/Gold",
+      "sortOrder": 4,
+      "isCombo": true,
+      "activeByDefault": false,
+      "colors": [
+        "#FFFFFF",
+        "#C9A227"
+      ],
+      "yardage": {
+        "out": 3170,
+        "in": 3103,
+        "total": 6273
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 70.7,
+          "slope": 126,
+          "par": 71
+        },
+        "ladies": {
+          "courseRating": 76.3,
+          "slope": 133,
+          "par": 71
+        }
+      },
+      "comboSource": [
+        "White",
+        "Gold",
+        "Gold",
+        "Gold",
+        "White",
+        "White",
+        "White",
+        "White",
+        "Gold",
+        "White",
+        "Gold",
+        "White",
+        "White",
+        "White",
+        "Gold",
+        "White",
+        "White",
+        "Gold"
+      ]
+    },
+    {
+      "name": "Gold",
+      "sortOrder": 5,
+      "isCombo": false,
+      "activeByDefault": true,
+      "colors": [
+        "#C9A227"
+      ],
+      "yardage": {
+        "out": 3015,
+        "in": 2872,
+        "total": 5887
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 69.1,
+          "slope": 122,
+          "par": 71
+        },
+        "ladies": {
+          "courseRating": 74.6,
+          "slope": 131,
+          "par": 71
+        }
+      }
+    },
+    {
+      "name": "Gold/Silver",
+      "sortOrder": 6,
+      "isCombo": true,
+      "activeByDefault": false,
+      "colors": [
+        "#C9A227",
+        "#A8ADB5"
+      ],
+      "yardage": {
+        "out": 2898,
+        "in": 2692,
+        "total": 5590
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 67.6,
+          "slope": 115,
+          "par": 71
+        },
+        "ladies": {
+          "courseRating": 72.9,
+          "slope": 128,
+          "par": 71
+        }
+      },
+      "comboSource": [
+        "Gold",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Gold",
+        "Gold",
+        "Silver",
+        "Gold",
+        "Gold",
+        "Gold",
+        "Silver",
+        "Gold",
+        "Gold",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Gold",
+        "Silver"
+      ]
+    },
+    {
+      "name": "Silver",
+      "sortOrder": 7,
+      "isCombo": false,
+      "activeByDefault": true,
+      "colors": [
+        "#A8ADB5"
+      ],
+      "yardage": {
+        "out": 2724,
+        "in": 2534,
+        "total": 5258
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 66.1,
+          "slope": 111,
+          "par": 71
+        },
+        "ladies": {
+          "courseRating": 71.0,
+          "slope": 124,
+          "par": 71
+        }
+      }
+    },
+    {
+      "name": "Silver/Green",
+      "sortOrder": 8,
+      "isCombo": true,
+      "activeByDefault": false,
+      "colors": [
+        "#A8ADB5",
+        "#2E7D4F"
+      ],
+      "yardage": {
+        "out": 2653,
+        "in": 2428,
+        "total": 5081
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 65.2,
+          "slope": 111,
+          "par": 71
+        },
+        "ladies": {
+          "courseRating": 69.9,
+          "slope": 121,
+          "par": 71
+        }
+      },
+      "comboSource": [
+        "Silver",
+        "Green",
+        "Silver",
+        "Silver",
+        "Green",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Silver",
+        "Green",
+        "Silver",
+        "Green"
+      ]
+    },
+    {
+      "name": "Green",
+      "sortOrder": 9,
+      "isCombo": false,
+      "activeByDefault": true,
+      "colors": [
+        "#2E7D4F"
+      ],
+      "yardage": {
+        "out": 2574,
+        "in": 2266,
+        "total": 4840
+      },
+      "ratings": {
+        "men": {
+          "courseRating": 64.2,
+          "slope": 108,
+          "par": 71
+        },
+        "ladies": {
+          "courseRating": 68.6,
+          "slope": 118,
+          "par": 71
+        }
+      }
+    }
+  ],
+  "blueplateTemplate": [
+    {
+      "hole": 2,
+      "type": "ClosestToPin",
+      "girRequired": true,
+      "amount": 12
+    },
+    {
+      "hole": 8,
+      "type": "ClosestToPin",
+      "girRequired": true,
+      "amount": 12
+    },
+    {
+      "hole": 14,
+      "type": "ClosestToPin",
+      "girRequired": true,
+      "amount": 12
+    },
+    {
+      "hole": 3,
+      "type": "ClosestToPin",
+      "girRequired": false,
+      "amount": 12
+    },
+    {
+      "hole": 6,
+      "type": "ClosestToPin",
+      "girRequired": false,
+      "amount": 12
+    },
+    {
+      "hole": 11,
+      "type": "ClosestToPin",
+      "girRequired": false,
+      "amount": 12
+    },
+    {
+      "hole": 13,
+      "type": "ClosestToPin",
+      "girRequired": false,
+      "amount": 12
+    },
+    {
+      "hole": 18,
+      "type": "LongestPutt",
+      "girRequired": true,
+      "amount": 12
+    }
+  ],
+  "localRules": [
+    "USGA Rules govern play except where modified by local rules.",
+    "Follow cart usage instructions and directional signs. Replace divots, repair ball marks, and smooth bunkers.",
+    "All yardages are measured to the center of the green.",
+    "Out of bounds is defined by white stakes, the inside edge of all major roadways, and the inside edge of the poles holding the net on hole 17. Any ball coming to rest inside the tunnel on holes 1 and 8 is out of bounds.",
+    "Please play in 4 hours or less."
+  ]
+}

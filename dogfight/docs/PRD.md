@@ -6,6 +6,7 @@
 | **Version** | 1.0 (MVP / Release 1) |
 | **Owner** | Craig Butler (product owner and game administrator) |
 | **Status** | Draft for review. See [Open questions](#11-open-questions-decisions-needed) |
+| **Course data** | [ICC scorecard rev. 4/26](reference/ICC_SCORECARD.md) → [`reference/icc_course.json`](reference/icc_course.json) (BR-15) |
 | **Companion docs** | [ARCHITECTURE.md](ARCHITECTURE.md) • [BACKLOG.md](BACKLOG.md) • [TEST_PLAN.md](TEST_PLAN.md) • [SECURITY_PLAN.md](SECURITY_PLAN.md) • [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 
 > **For GitHub Copilot:** this document is the source of truth for *what* to build. Business rules are numbered (`BR-xx`) and must be cited in code comments, tests and PR descriptions. The executable version of every rule is in [`reference/dogfight_rules.py`](reference/dogfight_rules.py), and its expected outputs are in [`reference/golden_vectors.json`](reference/golden_vectors.json). If this PRD and the reference file disagree, **stop and ask**. Do not guess.
@@ -57,6 +58,8 @@ Authorization is **enforced on the server** for every request. Hiding a button i
 | **Pace** | Live-only measure: points earned − quota × (holes played ÷ 18) |
 | **Foursome / Group** | Up to 4 players sharing a tee time |
 | **Blue Plate** | Side award on specific holes (closest to pin, longest putt), $12 each |
+| **Combo tee** | A blended tee set from the ICC card (Blue/White, White/Gold, Gold/Silver, Silver/Green) that uses one parent tee's yardage on each hole and has its own rating and slope |
+| **Rating set** | Which USGA rating row applies to a player: **Men** or **Ladies** (the card's labels) |
 | **Random Pair** | Two players drawn at random from the whole field whose net scores are combined |
 | **Posted** | A player has submitted a complete 18-hole card; it becomes read-only to them |
 | **Finalized** | Admin has locked the groups and quotas; emails go out |
@@ -84,7 +87,8 @@ Authorization is **enforced on the server** for every request. Hiding a button i
 
 ### BR-02 Course handicap (World Handicap System)
 `CH = HI × (Slope ÷ 113) + (Course Rating − Par)`, rounded to the nearest whole number, with .5 rounding away from zero (implemented as `MidpointRounding.AwayFromZero` on `decimal`; see golden vectors).
-- Calculated from the **tee the player is playing that week**, not the preferred tee.
+- Calculated from the **tee the player is playing that week** and the player's **rating set** (Men or Ladies), not the preferred tee. Par is the course par for that rating (ICC: 71).
+- ICC example (golden vectors `icc_course_handicap`): HI 11.6 → Blue (73.2/132) **16**, White (71.6/129) **14**, Gold (69.1/122) **11**, Silver (66.1/111) **6**, Green (64.2/108) **4**.
 - The admin may override CH for a game. Overrides are flagged in the UI and recorded in the audit log.
 
 ### BR-03 Quota
@@ -96,7 +100,7 @@ Authorization is **enforced on the server** for every request. Hiding a button i
 
 ### BR-04 Round result
 - `FrontNet = FrontPoints − FrontQuota`, `BackNet = BackPoints − BackQuota`, `TotalNet = FrontNet + BackNet`.
-- **Worked example (golden vector `brief-worked-example`):** quota 20 (10/10). Front: 5 pars, 1 bogey, 3 doubles = 11 points → **+1**. Back: 3 pars, 1 birdie, 4 bogeys, 1 double = 14 points → **+4**. Round = **+5**.
+- **Worked example (golden vector `brief-worked-example-icc`, played on the ICC layout):** quota 20 (10/10). Front: 5 pars, 1 bogey, 3 doubles = 11 points → **+1**. Back: 3 pars, 1 birdie, 4 bogeys, 1 double = 14 points → **+4**. Round = **+5**.
 - Ranking: highest `TotalNet` wins. Ties are handled by BR-09.
 
 ### BR-05 Live leaderboard
@@ -134,7 +138,7 @@ Golden example: 18 paid × $20 = $360; 8 plates = $96; remainder $264; each thir
 Default: tied winners split the prize evenly. An optional tie-breaker (back-nine net, then last 6, last 3, last hole) can be enabled per game (Q-07).
 
 ### BR-10 Foursome auto-generation
-1. Sort selected players by tee (Blue → White → Silver → Gold → Green), then by HI.
+1. Sort selected players by tee in card order (Blue → Blue/White → White → White/Gold → Gold → Gold/Silver → Silver → Silver/Green → Green), then by HI.
 2. Fill groups in order, using as many groups of 4 as possible and the rest as groups of 3 (for example 18 players = 4/4/4/3/3). Never create a group of 1 or 2, except a 5-player field (3 + 2).
 3. Assign tee times from the start time at a configurable interval (default 10 minutes; valid window 7:00 AM–6:00 PM).
 4. Limits: maximum 24 groups and 96 players per game.
@@ -157,6 +161,14 @@ On Finalize, each player receives an email with date, course, tee time, group me
 
 ### BR-14 Season standings
 Cumulative `TotalNet` of all **closed** games in the season (calendar year by default). Columns: rank, player, rounds, total +/−, last week.
+
+---
+
+
+### BR-15 Course data integrity
+- The course used by a game must pass `validate_course` (see `reference/dogfight_rules.py`): 18 holes; par 3–6; Out + In = Total par; each stroke-index row is a 1–18 permutation; every tee's per-hole yardages sum to its Out / In / Total; ratings 55–80; slopes 55–155; a combo tee's yardage on each hole equals one of its parent tees.
+- ICC values come from the printed card rev. 4/26: par **36 / 35 / 71**; Blue Plate holes **2, 8, 14 (par 5s, GIR)**, **3, 6, 11, 13 (the par 3s)** and **18 (par 4, longest putt, GIR)**.
+- A player on the **Ladies** rating set cannot be assigned a tee without a Ladies rating (Blue, Blue/White).
 
 ---
 
@@ -187,13 +199,14 @@ A five-step wizard: **Details → Players → Foursomes → Awards & Pairs → F
 - FR-G6 Autosave drafts. If two admins edit at once, the app detects the conflict (optimistic concurrency) and prevents silent overwrites.
 
 ### 5.4 Course & Awards (`/admin/course`): admin only — mockup `04-course-awards-light.png`
-- FR-C1 ICC is seeded: 18 holes (par, stroke index, yardage per tee) and 5 tees (Blue, White, Silver, Gold, Green) with rating, slope and par per tee. **The official ICC scorecard values must be entered before go-live** (the mockup shows sample values).
+- FR-C1 ICC is seeded from [`reference/icc_course.json`](reference/icc_course.json) (the printed scorecard, rev. 4/26): 18 holes (par, men's and ladies' stroke index, yardage per tee), the 5 single tees (Blue, White, Gold, Silver, Green; active) and 4 combo tees (inactive by default, see Q-11), each with Men and Ladies rating, slope and par 71. Blue and Blue/White have no Ladies rating.
+- FR-C1a When the club reissues the card, the admin updates the course (or the JSON is updated and reseeded). Finalized games keep their snapshot (BR-03d).
 - FR-C2 Blue Plate templates per course (BR-06) that are copied into each new game and editable per game.
 - FR-C3 Game-type settings: buy-in default, quota base, odd-quota rule and tie rule.
 - FR-C4 (Phase 2) Import courses from GHIN.
 
 ### 5.5 My Scorecard (`/games/{id}/scorecard`): player — mockup `05-scorecard-mobile.png`
-- FR-S1 Two views: **hole-by-hole** (large touch targets with +/− steppers, designed for one-handed use on the course) and **full card** (traditional scorecard grid).
+- FR-S1 Two views: **hole-by-hole** (large touch targets with +/− steppers, designed for one-handed use on the course) and **full card**, which mirrors the printed ICC card (navy hole band, the player's tee yardage row, Men's/Ladies' Hcp, grey Par band, Out/In/Total). See mockups `05-scorecard-mobile.png` and `08-scorecard-full-light.png`.
 - FR-S2 Each entry immediately shows points and a label (for example "Bogey • 1 pt") using BR-01. The server recalculates authoritatively.
 - FR-S3 Shows running front/back points vs. quota, To-Quota and Pace.
 - FR-S4 Shows group members' scores as read-only (to support a group scorer later; see Q-04).
@@ -241,10 +254,10 @@ A five-step wizard: **Details → Players → Foursomes → Awards & Pairs → F
 
 ## 7. Data model (logical)
 
-`Course` 1—* `Tee` (name, color, rating, slope, par, sort order) • `Course` 1—18 `Hole` (number, par, stroke index) • `Hole` 1—* `HoleYardage` (per tee)
-`Player` (first, last, email, ghin, handicap index, preferred tee, active)
+`Course` (id, name, established, address, par out/in/total, source revision) 1—* `Tee` (name, primary/secondary color, sort order, is combo, active) 1—2 `TeeRating` (rating set M/F, course rating, slope, par) • `Course` 1—18 `Hole` (number, par, stroke index men, stroke index ladies) • `Hole` 1—* `HoleYardage` (per tee)
+`Player` (first, last, email, ghin, handicap index, preferred tee, rating set M/F, active)
 `Game` (date, course, game type, status, buy-in, quota base, odd-quota rule, first tee time, interval, rowversion)
-`Game` 1—* `TeeTime` 1—* `GamePlayer` (player, week tee, HI snapshot, CH, CH override flag, quota total/front/back snapshot, paid, pay method, posted at)
+`Game` 1—* `TeeTime` 1—* `GamePlayer` (player, week tee, rating set, HI snapshot, course rating/slope/par snapshot, CH, CH override flag, quota total/front/back snapshot, paid, pay method, posted at)
 `GamePlayer` 1—18 `HoleScore` (hole, strokes, points (calculated), entered by, entered at, device id)
 `Game` 1—* `BluePlate` (hole, type, GIR required, amount) 1—* `BluePlateClaim` (game player, claimed at, GIR attested, admin confirmed)
 `Game` 1—* `RandomPair` (player A, player B, draw id, seed hash)
@@ -268,7 +281,7 @@ A five-step wizard: **Details → Players → Foursomes → Awards & Pairs → F
 1. Gross scores are used and the handicap is applied through the quota only (standard quota-game format).
 2. One game per day per course.
 3. Players have an email address and a smartphone (or enter scores after the round, or the admin enters them).
-4. Course rating and slope per tee come from the official ICC scorecard or the USGA course database.
+4. Course rating, slope, par, stroke index and yardages come from the ICC printed scorecard rev. 4/26 ([reference](reference/ICC_SCORECARD.md)). Recheck against the USGA course database once a year; ratings change after re-rating.
 5. Buy-ins are collected outside the app (cash, Venmo or pro shop).
 
 ## 10. Constraints
@@ -290,3 +303,6 @@ Each has a **recommended default** that Copilot uses until you decide otherwise.
 | Q-08 | The random-pair section mentions "highest overall", but the payout section pays only front and back. Is there an overall pair prize? | No overall pair prize (pays only front and back as in the payout rules) |
 | Q-09 | Do non-paid players still appear on the leaderboard and win prizes? | They play and appear, but are **ineligible** for prizes until marked paid |
 | Q-10 | Should the 18th-hole "longest putt" be confirmed by group members? | Admin confirms all plates before close (BR-06c) |
+| Q-11 | Should the combo tees (Blue/White, White/Gold, Gold/Silver, Silver/Green) be selectable in the weekly game? | Seeded but **inactive**; the admin can switch any on per course |
+| Q-12 | Do any women play, and should the Ladies rating set be supported in v1? | Yes: `ratingSet` on the player (default Men). Blue and Blue/White are blocked for Ladies (no rating on the card) |
+| Q-13 | May the app use the ICC name and monogram? | Assume yes for the private group; get the club's written OK before wider use and swap in the official vector logo |

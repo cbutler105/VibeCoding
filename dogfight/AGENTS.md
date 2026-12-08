@@ -1,6 +1,6 @@
 # AGENTS.md: how any AI agent works in this repo
 
-**Read first:** `.github/copilot-instructions.md`, `docs/PRD.md` (business rules BR-xx), `docs/BACKLOG.md`.
+**Read first:** `.github/copilot-instructions.md`, `docs/PRD.md` (business rules BR-xx), `docs/BACKLOG.md`. Course data: `docs/reference/icc_course.json`. Brand: `assets/brand/`.
 
 ## Working loop (every story)
 1. Pick **one** story. Restate it and list ambiguities. If a rule is unclear, **stop and ask**.
@@ -14,6 +14,7 @@
 - Put scoring, quota, handicap, pairing or payout math outside `src/Dogfight.Domain`.
 - Disable, skip or weaken tests, coverage gates, analyzers or security checks.
 - Add a dependency without justification, commit secrets, or use real member data.
+- Hand-type course numbers (par, yardage, stroke index, rating, slope) or alter the ICC logo files.
 - Push to `main` or merge your own PR.
 
 ## Where things are

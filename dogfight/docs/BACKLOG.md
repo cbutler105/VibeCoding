@@ -57,7 +57,7 @@
 - Tasks: [ ] `HolePoints.Calculate(int strokes, int par)` [ ] tests from `golden_vectors.json:hole_points` [ ] property test: points are never negative and are monotonically non-increasing as strokes rise (except hole in one)
 
 **US-1.2 Course handicap** (M, S) · BR-02
-- **Given** HI 10.4, slope 131, CR 71.2, par 72 **then** CH 11. **Given** each golden vector **then** the result matches exactly.
+- **Given** HI 10.4, slope 131, CR 71.2, par 72 **then** CH 11. **Given** HI 11.6 on ICC White (Men 71.6/129, par 71) **then** CH 14 and quota 22 (11/11). **Given** each golden vector **then** the result matches exactly.
 - Tasks: [ ] `CourseHandicap.Calculate(decimal index, int slope, decimal rating, int par)` using `decimal` and `MidpointRounding.AwayFromZero` [ ] golden-vector tests including plus handicaps
 
 **US-1.3 Quota** (M, S) · BR-03
@@ -93,9 +93,11 @@
 
 ## Epic E2: Course & game configuration
 
-**US-2.1 Seed ICC course** (M, S) · FR-C1
-- **Given** a new database **then** ICC exists with 18 holes and 5 tees (Blue, White, Silver, Gold, Green in that order).
-- Tasks: [ ] EF seed or migration with **official** scorecard values (enter them; the mockups use sample values) [ ] validation: 18 holes, par 3–6, stroke index 1–18 unique, rating 55–80, slope 55–155
+**US-2.1 Seed ICC course** (M, S) · FR-C1, BR-15
+- **Given** a new database **then** ICC exists with 18 holes (par 36/35/71) and 9 tees in card order (Blue, Blue/White, White, White/Gold, Gold, Gold/Silver, Silver, Silver/Green, Green); the 5 single tees are active and the 4 combo tees inactive.
+- **Given** the seeded course **then** every value equals `docs/reference/icc_course.json` (test loads the JSON and compares) **and** `validate_course` invariants pass (per-tee Out/In/Total, stroke-index permutations, combo parentage).
+- **Given** a Ladies player **when** the admin assigns Blue or Blue/White **then** a validation error (no Ladies rating).
+- Tasks: [ ] `IccCourseSeeder` reads `icc_course.json` (embedded resource; no hand-typed numbers) [ ] `TeeRating` table (M/F) [ ] validators for BR-15 [ ] golden-vector test over `icc_course_handicap` (112 vectors)
 
 **US-2.2 Edit course, tees and holes** (M, M) · FR-C1
 - Tasks: [ ] admin API + validators [ ] Course & Awards page (mockup 04) [ ] edits don't change finalized games (snapshot test)
@@ -105,6 +107,13 @@
 
 **US-2.4 Game settings** (M, S) · FR-C3
 - Tasks: [ ] buy-in, quota base, odd-quota rule and tie rule per game, with defaults from settings
+
+**US-2.5 ICC brand and theme** (M, S) · DESIGN_SYSTEM
+*As a member, I want the app to look like our club's scorecard so that it feels official and familiar.*
+- **Given** any page **then** the app bar shows the white ICC monogram and "Dogfight · Inverness Country Club" on ICC navy, in light and dark mode.
+- **Given** the PWA is installed **then** the home-screen icon, splash and theme color use the ICC assets (`assets/brand/`).
+- **Given** axe checks **then** no contrast violations in either theme.
+- Tasks: [ ] copy `assets/brand/*` to `src/web/public/brand/` [ ] add `tokens.css` and fonts (Inter, EB Garamond via Fontsource) [ ] `<ClubMark>` and `<TeeChip>` (split chip for combo tees) components [ ] PWA manifest + favicon [ ] Playwright visual snapshots for app bar and scorecard in both themes
 
 ## Epic E3: Player roster
 

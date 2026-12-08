@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dogfight course definition",
+  "type": "object",
+  "required": [
+    "courseId",
+    "name",
+    "par",
+    "holes",
+    "tees",
+    "source"
+  ],
+  "properties": {
+    "courseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "par": {
+      "type": "object",
+      "required": [
+        "out",
+        "in",
+        "total"
+      ]
+    },
+    "holes": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "items": {
+        "type": "object",
+        "required": [
+          "number",
+          "par",
+          "strokeIndexMen",
+          "strokeIndexLadies",
+          "yards"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18
+          },
+          "par": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 6
+          },
+          "strokeIndexMen": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18
+          },
+          "strokeIndexLadies": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18
+          },
+          "yards": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 700
+            }
+          }
+        }
+      }
+    },
+    "tees": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "sortOrder",
+          "isCombo",
+          "colors",
+          "yardage",
+          "ratings"
+        ],
+        "properties": {
+          "ratings": {
+            "type": "object",
+            "required": [
+              "men",
+              "ladies"
+            ],
+            "properties": {
+              "men": {
+                "$ref": "#/$defs/rating"
+              },
+              "ladies": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/rating"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "blueplateTemplate": {
+      "type": "array"
+    }
+  },
+  "$defs": {
+    "rating": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "courseRating",
+        "slope",
+        "par"
+      ],
+      "properties": {
+        "courseRating": {
+          "type": "number",
+          "minimum": 55,
+          "maximum": 80
+        },
+        "slope": {
+          "type": "integer",
+          "minimum": 55,
+          "maximum": 155
+        },
+        "par": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

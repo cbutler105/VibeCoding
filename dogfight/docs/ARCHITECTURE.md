@@ -53,12 +53,14 @@ dogfight/
 ├── .devcontainer/                 # one-click dev environment
 ├── .github/                       # Copilot instructions, prompts, agents, workflows, templates
 ├── AGENTS.md
+├── assets/brand/                 # ICC logo, PWA icons, favicon, tokens.css (copied into src/web/public/brand)
 ├── docs/                          # PRD, architecture, backlog, test & security plans, ADRs, mockups
+│   └── reference/                 # dogfight_rules.py, golden vectors, icc_course.json (course source of truth)
 ├── infra/                         # Bicep modules + main.bicep, azure.yaml (azd)
 ├── src/
 │   ├── Dogfight.Domain/           # pure rules: scoring, handicap, quota, grouping, pairs, payouts, game state machine
 │   ├── Dogfight.Application/      # use cases (commands/queries), interfaces (IEmailSender, IClock, IGhinClient)
-│   ├── Dogfight.Infrastructure/   # EF Core DbContext, migrations, ACS email, outbox, GHIN adapter (stub)
+│   ├── Dogfight.Infrastructure/   # EF Core DbContext, migrations, IccCourseSeeder (reads icc_course.json), ACS email, outbox, GHIN adapter (stub)
 │   ├── Dogfight.Api/              # Minimal API endpoints, auth policies, OpenAPI, rate limiting
 │   └── web/                       # React PWA (Vite)
 │       └── src/{app,features/<feature>,components/ui,lib,api}

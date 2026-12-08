@@ -60,14 +60,23 @@ Sample vectors (from the file):
 
 | Case | Input | Expected |
 |---|---|---|
-| Worked example | Quota 20 (10/10); front 5 pars, 1 bogey, 3 doubles; back 3 pars, 1 birdie, 4 bogeys, 1 double | Front 11 pts (+1), back 14 pts (+4), total **+5** |
+| Worked example (ICC layout) | Quota 20 (10/10); front 5 pars, 1 bogey, 3 doubles; back 3 pars, 1 birdie, 4 bogeys, 1 double | Front 11 pts (+1), back 14 pts (+4), total **+5** |
 | Course handicap | HI 10.4, slope 131, CR 71.2, par 72 | CH **11** |
 | Course handicap (plus) | HI −2.1, slope 135, CR 72.8, par 72 | CH **−2** |
+| ICC course handicap | HI 11.6 on White, Men 71.6/129, par 71 | CH **14**, quota **22 (11/11)** |
+| ICC course handicap (Ladies) | HI 11.6 on Gold, Ladies 74.6/131, par 71 | CH **17**, quota **19 (9/10)** |
+| ICC course data | `icc_course.json` | `validate_course` passes; 9 tees reconcile to the printed Out/In/Total |
 | Quota (odd) | CH 21 | 15 = **7 front / 8 back** |
 | Quota (floor) | CH 40 | **0** (warning) |
 | Payout | 20 paid × $20, 8 plates × $12 | Pot $400; remainder $304; thirds $101.33; pair players $50.66 each; rounding $0.03 |
 | Payout | 24 paid, 8 plates | Thirds $128.00; pair players $64.00 each; rounding $0.00 |
 | Payout | 20 paid, 6 plates (2 unclaimed roll in) | Remainder $328; thirds $109.33 |
+
+## 5a. Course data tests (BR-15)
+- **Seed parity:** load `icc_course.json` and compare it field by field with the seeded database (no hand-typed numbers in tests).
+- **Invariants:** port `validate_course` to xUnit; also run it in CI against the JSON on every PR that touches `docs/reference/`.
+- **Tee eligibility:** Ladies rating set + Blue or Blue/White → validation error.
+- **Visual:** Playwright screenshot of the full-card view against mockup `08-scorecard-full-light.png` (layout, not pixels).
 
 ## 6. Test data
 - **Synthetic only.** No real member names or emails in fixtures, seeds, screenshots or logs (use `@example.com`).

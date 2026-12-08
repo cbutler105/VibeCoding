@@ -9,7 +9,7 @@ that the .NET unit tests load and assert against.
 Do not "optimize" these rules. Change them only via an approved ADR.
 """
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
-import json, math
+import json, math, pathlib
 
 # ---------- BR-01: Points per hole (gross score vs. par) ----------
 POINTS_BY_DIFF = {1: 1, 0: 2, -1: 4, -2: 8, -3: 16}   # bogey..albatross
@@ -82,32 +82,83 @@ def payouts(paid_players: int, buy_in: Decimal, blue_plates_awarded: int,
             "pair_front_each_player": str(pf_each), "pair_back_each_player": str(pb_each),
             "unallocated_rounding": str(leftover + lo1 + lo2 + lo3)}
 
+# ---------- BR-15: Course data (ICC scorecard rev. 4/26) ----------
+HERE = pathlib.Path(__file__).parent
+
+def load_course(path=HERE / "icc_course.json") -> dict:
+    return json.loads(pathlib.Path(path).read_text())
+
+def validate_course(c: dict) -> None:
+    """Invariants every course must satisfy before it is used (also enforced in Dogfight.Domain)."""
+    holes = c["holes"]
+    assert len(holes) == 18 and [h["number"] for h in holes] == list(range(1, 19))
+    assert all(3 <= h["par"] <= 6 for h in holes)
+    assert sum(h["par"] for h in holes[:9]) == c["par"]["out"]
+    assert sum(h["par"] for h in holes[9:]) == c["par"]["in"]
+    assert c["par"]["out"] + c["par"]["in"] == c["par"]["total"]
+    for key in ("strokeIndexMen", "strokeIndexLadies"):
+        assert sorted(h[key] for h in holes) == list(range(1, 19)), key
+    for t in c["tees"]:
+        y = [h["yards"][t["name"]] for h in holes]
+        assert (sum(y[:9]), sum(y[9:]), sum(y)) == (t["yardage"]["out"], t["yardage"]["in"], t["yardage"]["total"]), t["name"]
+        for r in t["ratings"].values():
+            if r:
+                assert 55 <= r["courseRating"] <= 80 and 55 <= r["slope"] <= 155 and r["par"] == c["par"]["total"]
+        if t["isCombo"]:
+            for h, src in zip(holes, t["comboSource"]):
+                assert h["yards"][t["name"]] == h["yards"][src], (t["name"], h["number"])
+
+def tee_rating(c: dict, tee: str, rating_set: str = "men") -> dict:
+    """rating_set is 'men' or 'ladies' (the card's labels). Raises if the tee has no rating for that set."""
+    t = next(t for t in c["tees"] if t["name"] == tee)
+    r = t["ratings"][rating_set]
+    if r is None:
+        raise ValueError(f"{tee} tee has no {rating_set} rating on the ICC card")
+    return r
+
+def course_handicap_for(c: dict, handicap_index: float, tee: str, rating_set: str = "men") -> int:
+    r = tee_rating(c, tee, rating_set)
+    return course_handicap(handicap_index, r["slope"], r["courseRating"], r["par"])
+
 if __name__ == "__main__":
-    PARS = [4,4,3,5,4,3,4,4,5, 4,3,5,3,4,4,5,4,4]   # SAMPLE layout - replace with ICC card
-    vectors = {"hole_points": [], "course_handicap": [], "quota": [], "round": [], "payouts": []}
+    ICC = load_course(); validate_course(ICC)
+    PARS = [h["par"] for h in ICC["holes"]]          # ICC: 4 5 3 4 4 3 4 5 4 | 4 3 4 3 5 4 4 4 4 (36/35/71)
+    vectors = {"course": {"courseId": ICC["courseId"], "revision": ICC["source"]["revision"], "pars": PARS},
+               "hole_points": [], "course_handicap": [], "icc_course_handicap": [], "quota": [], "round": [], "payouts": []}
     for par in (3, 4, 5):
         for s in range(1, par + 5):
             vectors["hole_points"].append({"par": par, "strokes": s, "points": hole_points(s, par)})
+    # Formula vectors (course-independent)
     for hi, sl, cr, p in [(10.4,131,71.2,72),(0.0,131,71.2,72),(-2.1,135,72.8,72),(18.5,125,69.8,72),
                           (25.3,118,67.9,72),(36.0,113,72.0,72),(12.5,113,72.0,72),(13.5,113,72.0,72)]:
         vectors["course_handicap"].append({"index": hi, "slope": sl, "rating": cr, "par": p,
                                            "course_handicap": course_handicap(hi, sl, cr, p)})
+    # ICC vectors: every tee x rating set on the card
+    for t in ICC["tees"]:
+        for rs in ("men", "ladies"):
+            if t["ratings"][rs] is None: continue
+            r = t["ratings"][rs]
+            for hi in (-2.1, 0.0, 5.4, 11.6, 18.5, 27.1, 36.0):
+                ch = course_handicap_for(ICC, hi, t["name"], rs)
+                vectors["icc_course_handicap"].append({"tee": t["name"], "ratingSet": rs, "index": hi,
+                    "rating": r["courseRating"], "slope": r["slope"], "par": r["par"],
+                    "course_handicap": ch, **{"quota_" + k: v for k, v in quota(ch).items()}})
     for ch in (-3, 0, 5, 12, 16, 21, 36, 40):
         vectors["quota"].append({"course_handicap": ch, **quota(ch)})
-    # Worked example from the original brief (quota 20 -> 10/10)
+    # Worked example from the original brief, played on the ICC layout (quota 20 -> 10/10)
     q = {"total": 20, "front": 10, "back": 10}
-    front = [4,4,3,6,6,5,4,6,5]   # vs pars 4,4,3,5,4,3,4,4,5 -> 5 pars, 1 bogey, 3 doubles = 11
-    back  = [4,3,6,2,5,5,6,6,4]   # 3 pars, 1 birdie, 4 bogeys, 1 double = 14
-    vectors["round"].append({"name": "brief-worked-example", "pars": PARS, "strokes": front + back,
+    front = [4,5,3,4,4,4,6,7,6]   # pars 4 5 3 4 4 3 4 5 4 -> holes 1-5 par, 6 bogey, 7-9 double = 5 pars, 1 bogey, 3 doubles = 11
+    back  = [4,3,4,2,6,5,5,5,6]   # pars 4 3 4 3 5 4 4 4 4 -> 10-12 par, 13 birdie, 14-17 bogey, 18 double = 14
+    vectors["round"].append({"name": "brief-worked-example-icc", "pars": PARS, "strokes": front + back,
                              "quota": q, **round_result(front + back, PARS, q)})
-    for n, plates, ov, pf, pb in [(16,8,1,1,1),(20,8,1,1,1),(24,8,1,1,1),(20,6,1,1,1),(20,8,2,1,1),(8,8,1,1,1)]:
+    for n, plates, ov, pf, pb in [(16,8,1,1,1),(18,8,1,1,1),(20,8,1,1,1),(24,8,1,1,1),(20,6,1,1,1),(20,8,2,1,1),(8,8,1,1,1)]:
         vectors["payouts"].append({"paid_players": n, "buy_in": "20.00", "blue_plates_awarded": plates,
                                    "blue_plate_amount": "12.00", "overall_winners": ov,
                                    "pair_front_winning_pairs": pf, "pair_back_winning_pairs": pb,
                                    **payouts(n, Decimal("20.00"), plates, Decimal("12.00"), ov, pf, pb)})
-    with open("golden_vectors.json", "w") as fh:
+    with open(HERE / "golden_vectors.json", "w") as fh:
         json.dump(vectors, fh, indent=2)
     print(json.dumps(vectors["round"], indent=1))
-    for v in vectors["payouts"]: print(v)
-    for v in vectors["course_handicap"]: print(v)
-    for v in vectors["quota"]: print(v)
+    print(len(vectors["icc_course_handicap"]), "ICC course-handicap vectors")
+    for v in vectors["icc_course_handicap"]:
+        if v["index"] == 11.6: print(v["tee"], v["ratingSet"], v["course_handicap"], v["quota_total"])
