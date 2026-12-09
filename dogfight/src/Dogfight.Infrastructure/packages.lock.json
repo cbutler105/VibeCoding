@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "dogfight.application": {
+        "type": "Project",
+        "dependencies": {
+          "Dogfight.Domain": "[1.0.0, )"
+        }
+      },
+      "dogfight.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}

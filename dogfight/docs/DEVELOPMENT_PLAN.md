@@ -5,7 +5,7 @@
 ## 1. SDLC lifecycle used on this project
 | Stage | Artifact | Owner | Exit gate |
 |---|---|---|---|
-| 1. Requirements | PRD.md (BR / FR / NFR), open questions resolved | You | Q-01…Q-10 decided and recorded as ADRs |
+| 1. Requirements | PRD.md (BR / FR / NFR), open questions resolved | You | Q-01…Q-10 recorded in ADR-0007…0016; Q-11…Q-13 confirmed or recorded defaults |
 | 2. Design | ARCHITECTURE.md, ADRs, DESIGN_SYSTEM.md, mockups | You + Copilot (Plan mode) | Design review checklist (§6) |
 | 3. Plan | BACKLOG.md → GitHub Issues + Project board | You | Stories meet Definition of Ready |
 | 4. Build | Branch per story, TDD | Copilot (agent mode / coding agent) | Tests written first and green |
@@ -23,7 +23,7 @@
 | **2: Identity + roster + course** | Admin signs in and manages players and the ICC course | US-0.4, US-2.1–2.4, US-3.1, SEC-01/02 |
 | **3: Game setup** | Admin builds and finalizes a game; emails go out | US-4.1–4.4, US-11.1, US-7.1 |
 | **4: Scoring** | Players score on their phones, including offline | US-5.1–5.5, US-6.1 |
-| **5: Leaderboard + money** | Live board, plates, payouts, close game | US-8.1–8.2, US-6.2–6.3, US-9.1–9.3, US-7.2 |
+| **5: Leaderboard + money** | Live board, plates, payouts, close game and unpaid-winnings tracking | US-8.1–8.2, US-6.2–6.3, US-9.1–9.3, US-9.5, US-7.2 |
 | **6: Home, history, hardening** | Home page, standings, audit, security headers, observability | US-10.1–10.3, US-12.1–12.3, SEC-03/04/08–14 |
 | **7: Release readiness** | Load test, restore drill, accessibility pass, **pilot game in parallel with paper** | US-12.4–12.6, US-8.3, US-9.4 |
 | **Go-live** | First official Saturday on the app | — |

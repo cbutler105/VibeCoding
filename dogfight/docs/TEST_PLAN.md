@@ -44,13 +44,18 @@ Quality comes from **testing the money math exhaustively and everything else pro
 10. Light/dark toggle persists. No axe violations on every page in both themes.
 11. Admin reopens a closed game with a reason → audit entry exists.
 12. Draft edited by two admins → second save gets a conflict message (no silent overwrite).
+13. Admin selects Front for odd quota 15 → 8/7; Finalize snapshots the choice; changing the default later leaves the game unchanged.
+14. Admin enters paper cards after play, corrects a posted card and overrides a plate; authorization, reason and before/after audit are verified; closed results require reopen.
+15. Select winners by actual net, then reverse-hole gross strokes (individual) or gross sums (pairs), including front-nine prizes; identical cards block settlement.
+16. A known winner leaves without collecting → award stays unpaid across weeks; admin marks disbursed after close → audit recorded, buy-in/pot/standings unchanged; repeated requests never duplicate payment records.
+17. An unpaid pair member or blind donor makes that pair ineligible; marking buy-in paid recomputes provisional eligibility; missing eligible winners block close.
 
 ## 4. Property-based invariants (FsCheck)
 - Hole points ∈ {0, 1, 2, 4, 8, 16, 32}, and they're never negative.
 - `front + back == total` for every quota, and |front − back| ≤ 1.
 - Foursome generator: every selected player is placed exactly once and group sizes are within the allowed range.
 - Pair draw: every player appears exactly once (plus at most one blind draw).
-- Payouts: Σ(all payouts) + rounding remainder == pot. No payout is negative.
+- Payouts: sum of all named awards == pot, including plate awards, individual residuals and blind-half transfers. Every monetary input/output is an integer dollar; no residual is left unallocated. Uncollected awards still count as allocated liabilities.
 - Leaderboard order is a stable sort by pace (descending), with ties sharing a position.
 
 ## 5. Golden vectors (single source of truth)
@@ -68,9 +73,20 @@ Sample vectors (from the file):
 | ICC course data | `icc_course.json` | `validate_course` passes; 9 tees reconcile to the printed Out/In/Total |
 | Quota (odd) | CH 21 | 15 = **7 front / 8 back** |
 | Quota (floor) | CH 40 | **0** (warning) |
-| Payout | 20 paid × $20, 8 plates × $12 | Pot $400; remainder $304; thirds $101.33; pair players $50.66 each; rounding $0.03 |
-| Payout | 24 paid, 8 plates | Thirds $128.00; pair players $64.00 each; rounding $0.00 |
-| Payout | 20 paid, 6 plates (2 unclaimed roll in) | Remainder $328; thirds $109.33 |
+| Payout | 20 paid × $20, 8 plates × $12 | Pot $400; remainder $304; four $76 shares; individual $76; each of six pair-member awards $38 |
+| Payout | 24 paid, 8 plates | Four $96 shares; individual $96; pair-member awards $48 |
+| Payout | 17 paid, 8 plates | Remainder $244; share $61; six $30 pair-member awards; residual $3 goes to individual, who gets $64 |
+| Payout blocked | 20 paid, 6 confirmed of 8 configured plates | Close blocked; no no-winner money redistributed |
+| Blind payout | 20 paid, blind pair wins front and whole round | Two $38 blind halves redirected; individual receives $152; all awards plus $96 plates equal $400 |
+
+Reference acceptance checks (no Sprint 0 tooling required):
+`python -B -m unittest discover -s docs/reference -p test_dogfight_rules.py`.
+Vectors now also contain `payout_errors` (blocked settlements) and `prize_winners`
+(net ranking, paid eligibility, individual/pair reverse-hole ties).
+Monetary vector fields changed from decimal strings to integer dollars;
+`third`/`overall_each` are replaced by `quarter`/`overall_award`, with a new
+whole-round pair award and allocated residuals. The old tied-winner split
+vector is replaced by explicit winner-resolution/error vectors.
 
 ## 5a. Course data tests (BR-15)
 - **Seed parity:** load `icc_course.json` and compare it field by field with the seeded database (no hand-typed numbers in tests).

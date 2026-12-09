@@ -8,7 +8,7 @@ that the .NET unit tests load and assert against.
 
 Do not "optimize" these rules. Change them only via an approved ADR.
 """
-from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
+from decimal import Decimal, ROUND_HALF_UP
 import json, math, pathlib
 
 # ---------- BR-01: Points per hole (gross score vs. par) ----------
@@ -39,9 +39,11 @@ def course_handicap(handicap_index: float, slope: int, course_rating: float, par
 # ---------- BR-03: Quota ----------
 QUOTA_BASE = 36   # configurable per game; classic quota = 36 - course handicap
 
-def quota(ch: int, base: int = QUOTA_BASE) -> dict:
+def quota(ch: int, base: int = QUOTA_BASE, odd_nine: str = "back") -> dict:
+    if odd_nine not in ("front", "back"):
+        raise ValueError("odd_nine must be front or back")
     total = max(base - ch, 0)                 # BR-03a: quota never below 0 (flag for admin)
-    front = total // 2                        # BR-03b: odd quota -> extra point on BACK nine (configurable)
+    front = total // 2 + (total % 2 if odd_nine == "front" else 0)
     back = total - front
     return {"total": total, "front": front, "back": back}
 
@@ -56,31 +58,78 @@ def round_result(strokes18: list, pars18: list, q: dict) -> dict:
             "front_net": f - q["front"], "back_net": b - q["back"],
             "total_net": (f - q["front"]) + (b - q["back"])}
 
-# ---------- BR-07: Payouts ----------
-CENT = Decimal("0.01")
-
-def split(amount: Decimal, n: int):
-    """Split amount across n winners, rounding DOWN to the cent; return (each, leftover)."""
-    each = (amount / n).quantize(CENT, rounding=ROUND_DOWN)
-    return each, amount - each * n
-
-def payouts(paid_players: int, buy_in: Decimal, blue_plates_awarded: int,
-            blue_plate_amount: Decimal, overall_winners: int = 1,
-            pair_front_winning_pairs: int = 1, pair_back_winning_pairs: int = 1) -> dict:
-    pot = Decimal(paid_players) * buy_in
-    bp_total = Decimal(blue_plates_awarded) * blue_plate_amount     # unawarded plates roll into the pot
+# ---------- BR-07/08: Whole-dollar payouts after winner resolution ----------
+def payouts(paid_players: int, buy_in: int, blue_plates_awarded: int,
+            blue_plate_amount: int, *, blue_plates_configured: int = 8,
+            blind_categories: tuple[str, ...] = ()) -> dict:
+    """Amounts are integer dollars. Counts include only confirmed eligible winners."""
+    for value in (paid_players, buy_in, blue_plates_awarded,
+                  blue_plate_amount, blue_plates_configured):
+        if type(value) is not int or value < 0:
+            raise ValueError("Payout amounts and counts must be nonnegative integers")
+    if paid_players == 0:
+        raise ValueError("No paid players eligible for settlement")
+    if blue_plates_awarded != blue_plates_configured:
+        raise ValueError("Every configured plate needs a confirmed eligible winner")
+    if (len(set(blind_categories)) != len(blind_categories)
+            or any(c not in ("front", "back", "overall") for c in blind_categories)):
+        raise ValueError("Invalid or duplicate blind prize category")
+    pot = paid_players * buy_in
+    bp_total = blue_plates_awarded * blue_plate_amount
     if bp_total > pot:
         raise ValueError("Pot too small to fund blue plates")
     remainder = pot - bp_total
-    third = (remainder / 3).quantize(CENT, rounding=ROUND_DOWN)
-    leftover = remainder - third * 3
-    ov_each, lo1 = split(third, overall_winners)
-    pf_each, lo2 = split(third, pair_front_winning_pairs * 2)       # each pair splits 50/50
-    pb_each, lo3 = split(third, pair_back_winning_pairs * 2)
-    return {"pot": str(pot), "blue_plate_total": str(bp_total), "remainder": str(remainder),
-            "third": str(third), "overall_each": str(ov_each),
-            "pair_front_each_player": str(pf_each), "pair_back_each_player": str(pb_each),
-            "unallocated_rounding": str(leftover + lo1 + lo2 + lo3)}
+    share = remainder // 4
+    pair_each = share // 2
+    residual = remainder - share - 6 * pair_each
+    blind_transfer = len(blind_categories) * pair_each
+    overall_award = share + residual + blind_transfer
+    allocated = bp_total + overall_award + (6 - len(blind_categories)) * pair_each
+    return {"pot": pot, "blue_plate_total": bp_total, "remainder": remainder,
+            "quarter": share, "overall_award": overall_award,
+            "pair_front_each_player": pair_each,
+            "pair_back_each_player": pair_each,
+            "pair_overall_each_player": pair_each,
+            "rounding_to_overall": residual, "blind_to_overall": blind_transfer,
+            "allocated_total": allocated}
+
+
+def prize_winner(contestants: list[dict]) -> str:
+    """Each candidate supplies id, category net, 1 or 2 full cards, and paid flags.
+
+    The caller derives net from round_result for the relevant prize category.
+    A blind pair includes the donor card and paid flag as its second member.
+    """
+    ids = set()
+    sizes = set()
+    eligible = []
+    for candidate in contestants:
+        cards, paid = candidate["strokes"], candidate["paid"]
+        if (not isinstance(candidate["id"], str) or not candidate["id"]
+                or candidate["id"] in ids or type(candidate["net"]) is not int
+                or len(cards) not in (1, 2) or len(paid) != len(cards)
+                or any(type(flag) is not bool for flag in paid)
+                or any(len(card) != 18 or any(type(s) is not int or not 1 <= s <= 15
+                                             for s in card) for card in cards)):
+            raise ValueError("Prize candidates need unique IDs, integer net and complete valid cards")
+        ids.add(candidate["id"])
+        sizes.add(len(cards))
+        if all(paid):
+            eligible.append(candidate)
+    if len(sizes) > 1:
+        raise ValueError("Cannot mix individual and pair candidates")
+    if not eligible:
+        raise ValueError("No eligible paid contestants; admin resolution required")
+    best_net = max(c["net"] for c in eligible)
+    tied = [c for c in eligible if c["net"] == best_net]
+    for hole in range(17, -1, -1):
+        if len(tied) == 1:
+            break
+        lowest = min(sum(card[hole] for card in c["strokes"]) for c in tied)
+        tied = [c for c in tied if sum(card[hole] for card in c["strokes"]) == lowest]
+    if len(tied) != 1:
+        raise ValueError("Identical reverse-hole scores; admin resolution required")
+    return tied[0]["id"]
 
 # ---------- BR-15: Course data (ICC scorecard rev. 4/26) ----------
 HERE = pathlib.Path(__file__).parent
@@ -124,7 +173,9 @@ if __name__ == "__main__":
     ICC = load_course(); validate_course(ICC)
     PARS = [h["par"] for h in ICC["holes"]]          # ICC: 4 5 3 4 4 3 4 5 4 | 4 3 4 3 5 4 4 4 4 (36/35/71)
     vectors = {"course": {"courseId": ICC["courseId"], "revision": ICC["source"]["revision"], "pars": PARS},
-               "hole_points": [], "course_handicap": [], "icc_course_handicap": [], "quota": [], "round": [], "payouts": []}
+               "rules_version": "2026-12-08-decisions-0007-0016",
+               "hole_points": [], "course_handicap": [], "icc_course_handicap": [], "quota": [], "round": [],
+               "payouts": [], "payout_errors": [], "prize_winners": []}
     for par in (3, 4, 5):
         for s in range(1, par + 5):
             vectors["hole_points"].append({"par": par, "strokes": s, "points": hole_points(s, par)})
@@ -145,17 +196,46 @@ if __name__ == "__main__":
                     "course_handicap": ch, **{"quota_" + k: v for k, v in quota(ch).items()}})
     for ch in (-3, 0, 5, 12, 16, 21, 36, 40):
         vectors["quota"].append({"course_handicap": ch, **quota(ch)})
+    vectors["quota"].append({"course_handicap": 21, "odd_nine": "front",
+                             **quota(21, odd_nine="front")})
     # Worked example from the original brief, played on the ICC layout (quota 20 -> 10/10)
     q = {"total": 20, "front": 10, "back": 10}
     front = [4,5,3,4,4,4,6,7,6]   # pars 4 5 3 4 4 3 4 5 4 -> holes 1-5 par, 6 bogey, 7-9 double = 5 pars, 1 bogey, 3 doubles = 11
     back  = [4,3,4,2,6,5,5,5,6]   # pars 4 3 4 3 5 4 4 4 4 -> 10-12 par, 13 birdie, 14-17 bogey, 18 double = 14
     vectors["round"].append({"name": "brief-worked-example-icc", "pars": PARS, "strokes": front + back,
                              "quota": q, **round_result(front + back, PARS, q)})
-    for n, plates, ov, pf, pb in [(16,8,1,1,1),(18,8,1,1,1),(20,8,1,1,1),(24,8,1,1,1),(20,6,1,1,1),(20,8,2,1,1),(8,8,1,1,1)]:
-        vectors["payouts"].append({"paid_players": n, "buy_in": "20.00", "blue_plates_awarded": plates,
-                                   "blue_plate_amount": "12.00", "overall_winners": ov,
-                                   "pair_front_winning_pairs": pf, "pair_back_winning_pairs": pb,
-                                   **payouts(n, Decimal("20.00"), plates, Decimal("12.00"), ov, pf, pb)})
+    for n, blind in [(16, ()), (18, ()), (20, ()), (24, ()), (8, ()), (17, ()),
+                     (20, ("front", "overall"))]:
+        vectors["payouts"].append({"paid_players": n, "buy_in": 20,
+                                   "blue_plates_awarded": 8, "blue_plate_amount": 12,
+                                   "blind_categories": list(blind),
+                                   **payouts(n, 20, 8, 12, blind_categories=blind)})
+    for n, plates in ((20, 6), (4, 8)):
+        try:
+            payouts(n, 20, plates, 12)
+        except ValueError as error:
+            vectors["payout_errors"].append({"paid_players": n, "buy_in": 20,
+                                             "blue_plates_awarded": plates,
+                                             "blue_plate_amount": 12, "error": str(error)})
+        else:
+            raise AssertionError("Expected blocked settlement")
+    for name, net_a, net_b, members, hole18_b, hole17_b, paid_b in (
+            ("individual-hole17", 5, 5, 1, 4, 5, True),
+            ("individual-net-first", 6, 5, 1, 3, 3, True),
+            ("pair-hole18", 5, 5, 2, 5, 4, True),
+            ("pair-unpaid", 5, 20, 2, 3, 3, False),
+            ("identical-admin-resolution", 5, 5, 1, 4, 4, True)):
+        a = {"id": "a", "net": net_a, "strokes": [[4] * 18 for _ in range(members)],
+             "paid": [True] * members}
+        b = {"id": "b", "net": net_b, "strokes": [[4] * 18 for _ in range(members)],
+             "paid": [True] * (members - 1) + [paid_b]}
+        b["strokes"][-1][17], b["strokes"][-1][16] = hole18_b, hole17_b
+        vector = {"name": name, "contestants": [a, b]}
+        try:
+            vector["winner"] = prize_winner([a, b])
+        except ValueError as error:
+            vector["error"] = str(error)
+        vectors["prize_winners"].append(vector)
     with open(HERE / "golden_vectors.json", "w") as fh:
         json.dump(vectors, fh, indent=2)
     print(json.dumps(vectors["round"], indent=1))

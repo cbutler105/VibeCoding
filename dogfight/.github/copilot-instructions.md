@@ -13,7 +13,7 @@ A mobile-first PWA and .NET API that runs the Inverness Country Club weekly "Dog
 - Rules reference: `python docs/reference/dogfight_rules.py` regenerates `golden_vectors.json`
 
 ## Non-negotiable rules
-1. **All scoring, handicap, quota, pairing and payout math lives in `src/Dogfight.Domain`** (pure C#, no I/O, `decimal` for money). Never re-implement it in the API, SQL or React (the UI may *preview* points by calling a shared helper, but the server value wins).
+1. **All scoring, handicap, quota, pairing and payout math lives in `src/Dogfight.Domain`** (pure C#, no I/O, integer whole dollars for money; `decimal` for handicaps/ratings). Never re-implement it in the API, SQL or React (the UI may *preview* points by calling a shared helper, but the server value wins).
 2. **Business rules are numbered `BR-xx` in `docs/PRD.md`.** Cite them in test names and PR descriptions. If the PRD, the reference file and the code disagree, **stop and ask**. Never guess a rule.
 3. **Test-first.** Write failing tests from the story's acceptance criteria, then implement. Never delete, skip or weaken tests or coverage thresholds to make a build pass.
 4. **Server-side authorization on every endpoint** (fallback policy requires auth). Players can only touch their own scorecard. Email addresses are returned only in admin DTOs.

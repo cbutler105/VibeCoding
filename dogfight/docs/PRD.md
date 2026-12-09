@@ -5,7 +5,7 @@
 | **Product** | Dogfight: weekly quota-game manager for Inverness Country Club (ICC) |
 | **Version** | 1.0 (MVP / Release 1) |
 | **Owner** | Craig Butler (product owner and game administrator) |
-| **Status** | Draft for review. See [Open questions](#11-open-questions-decisions-needed) |
+| **Status** | Q-01 through Q-10 accepted; remaining decisions in [Section 11](#11-decisions-and-remaining-open-questions) |
 | **Course data** | [ICC scorecard rev. 4/26](reference/ICC_SCORECARD.md) → [`reference/icc_course.json`](reference/icc_course.json) (BR-15) |
 | **Companion docs** | [ARCHITECTURE.md](ARCHITECTURE.md) • [BACKLOG.md](BACKLOG.md) • [TEST_PLAN.md](TEST_PLAN.md) • [SECURITY_PLAN.md](SECURITY_PLAN.md) • [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 
@@ -94,14 +94,14 @@ Authorization is **enforced on the server** for every request. Hiding a button i
 ### BR-03 Quota
 - `Quota = QuotaBase − CH` with `QuotaBase = 36` (configurable per game).
 - BR-03a: The quota is never below 0. A quota of 0 triggers a warning to the admin.
-- BR-03b: Front quota = `floor(Quota ÷ 2)`, back quota = `Quota − Front` (an odd point goes to the **back** nine, configurable; see Q-01).
+- BR-03b: The admin selects Front or Back for odd-quota allocation in game settings, default Back. The selected nine gets the extra point: quota 15 is 7/8 by default or 8/7 with Front selected (Q-01, ADR-0007).
 - BR-03c: Plus handicaps produce quotas above 36, which is valid.
-- BR-03d: Quota values are **snapshotted** when groups are finalized. Later roster changes never alter a finalized game.
+- BR-03d: The odd-quota setting and quota values are **snapshotted** when groups are finalized. Later roster or default-setting changes never alter a finalized game.
 
 ### BR-04 Round result
 - `FrontNet = FrontPoints − FrontQuota`, `BackNet = BackPoints − BackQuota`, `TotalNet = FrontNet + BackNet`.
 - **Worked example (golden vector `brief-worked-example-icc`, played on the ICC layout):** quota 20 (10/10). Front: 5 pars, 1 bogey, 3 doubles = 11 points → **+1**. Back: 3 pars, 1 birdie, 4 bogeys, 1 double = 14 points → **+4**. Round = **+5**.
-- Ranking: highest `TotalNet` wins. Ties are handled by BR-09.
+- Ranking: highest actual `TotalNet` wins, never raw points or live Pace. Pair categories use the sum of actual front, back or total net, respectively (Q-02, ADR-0008). Ties are handled by BR-09.
 
 ### BR-05 Live leaderboard
 - Sorted by **Pace** (points − quota × holes played ÷ 18, one decimal place). After a player posts, Pace equals `TotalNet`.
@@ -112,30 +112,34 @@ Authorization is **enforced on the server** for every request. Hiding a button i
 - ICC defaults: holes 2 (CTP, GIR), 3 (CTP), 6 (CTP), 8 (CTP, GIR), 11 (CTP), 13 (CTP), 14 (CTP, GIR), 18 (longest putt, GIR).
 - BR-06a: A player claims a plate from their scorecard. **The most recent claim becomes the current leader** (later groups can beat earlier ones). Every claim is kept in history with a timestamp.
 - BR-06b: A player can claim only on a hole they have scored. If GIR is required, the app asks "Did you hit the green in regulation?" (yes is required to claim).
-- BR-06c: The admin confirms or overrides the winner of every plate before close.
-- BR-06d: An unclaimed plate pays $0 and its money **rolls into the main pot** (see Q-05).
+- BR-06c: The admin confirms or overrides every plate winner, including longest putt; corrections are audited. Closed-game winner changes require reopening (Q-04/Q-10, ADR-0010/0016).
+- BR-06d: Every configured plate requires a confirmed eligible winner before settlement. A plate with no winner blocks close pending admin resolution; it is not redistributed or rolled over. An awarded prize not yet collected remains owed to its named winner (BR-07, Q-05).
 
 ### BR-07 Pot and payouts
 1. `Pot = PaidPlayers × BuyIn` (only players marked **paid** count; default buy-in $20).
-2. `BluePlateTotal = PlatesAwarded × $12`.
-3. `Remainder = Pot − BluePlateTotal`, then split into three equal **thirds** (rounded down to the cent):
-   - **Overall winner:** highest `TotalNet` → 1 third
-   - **Front-nine pair:** highest combined front net of a random pair → 1 third, split 50/50
-   - **Back-nine pair:** highest combined back net of a random pair → 1 third, split 50/50
-4. Ties split the prize evenly (BR-09). Leftover rounding pennies go to the overall winner (Q-06).
+2. `BluePlateTotal` is the sum of configured whole-dollar plate awards (ICC default: 8 × $12). All must have confirmed eligible winners.
+3. `Remainder = Pot − BluePlateTotal`; `Share = Remainder // 4` using integer division:
+   - **Individual overall:** highest `TotalNet` → one share
+   - **Front-nine pair:** highest combined front net → one share
+   - **Back-nine pair:** highest combined back net → one share
+   - **Whole-round pair:** highest combined total net → one share
+4. Each pair member receives `Share // 2`. All residual dollars from dividing the pot and pair shares go to the individual overall winner. Reverse-hole tie-breaks select one winner per category (BR-09); no automatic tied-prize splits. The same person or pair may win multiple categories.
 5. If `BluePlateTotal > Pot`, the app blocks closing and asks the admin to resolve it.
-6. Payouts are calculated **only on the server**, are deterministic, and are stored with the inputs used.
+6. All monetary inputs, intermediate calculations, storage, API values and displays use **integer whole dollars**, with no fractional or decimal money. Handicaps and live Pace retain their required decimal precision. Payouts are calculated only on the server and stored with inputs and rules version (ADR-0012/0014).
+7. Buy-in status and winnings-disbursement status are separate. Uncollected awards stay on the unpaid-winnings list across weeks until an admin marks the named player paid; record actor/time and audit changes. This never contributes money to a later pot. Disbursement status may change after game close without reopening; the award itself may not (ADR-0011).
+8. Only players whose buy-in the admin has marked paid are prize-eligible. Both real pair members must be paid; a blind donor must also be paid. Resolve eligibility and winners before allocating awards, snapshot buy-in status at close, and block settlement with no eligible winner. Later changes affecting closed results require reopening (ADR-0015).
 
-Golden example: 18 paid × $20 = $360; 8 plates = $96; remainder $264; each third $88.00; each pair player $44.00.
+Golden example: 18 paid × $20 = $360; 8 plates = $96; remainder $264; each share $66; individual winner $66; each member of each of the three winning pairs $33.
+Rounding example: 17 paid × $20 less $96 leaves $244; share $61; six pair-member awards of $30 leave $3 residual, so the individual winner receives $64.
 
 ### BR-08 Random pairs
 - Generated by the admin after groups are finalized, using a cryptographically secure random generator. The seed and timestamp are stored for audit and the draw can be re-run by the admin until the first tee time.
 - Pairs ignore foursomes (anyone can be paired with anyone).
-- If the field is odd, see Q-03. Recommended default: the unpaired player gets a **blind-draw** partner (another randomly drawn player's net is counted a second time). If that pair wins, the real player receives their half and the blind-draw half goes to the overall winner.
-- Pair score = sum of both players' **net** (front, back). Net is used so handicaps stay fair (Q-02).
+- If the field is odd, the unpaired player gets a blind-draw partner from another eligible paid player, never themselves. The donor retains their original pair. For each front, back or whole-round prize won by the blind pair, the real member receives their half; the blind half goes to the individual overall winner, not the donor (Q-03, ADR-0009).
+- Pair score = sum of both players' actual net for front, back and total. Both cards, including a blind donor's card, participate in reverse-hole tie-breaks.
 
 ### BR-09 Ties
-Default: tied winners split the prize evenly. An optional tie-breaker (back-nine net, then last 6, last 3, last hole) can be enabled per game (Q-07).
+For tied prize-category net, compare recorded gross strokes at hole 18, then 17, continuing backward through hole 1 until one contestant wins. Lower gross strokes wins for individuals; lower sum of both partners' gross strokes wins for pairs, including blind pairs. All prize categories, including front-nine pairs, use this same 18-to-1 order. With multiple tied contestants, retain only the lowest scorers at each hole. No per-hole handicap adjustment, best-ball comparison, new on-course playoff or automatic prize split is used. If still identical through hole 1, block settlement for an audited admin resolution (Q-07, ADR-0013).
 
 ### BR-10 Foursome auto-generation
 1. Sort selected players by tee in card order (Blue → Blue/White → White → White/Gold → Gold → Gold/Silver → Silver → Silver/Green → Green), then by HI.
@@ -150,13 +154,14 @@ Default: tied winners split the prize evenly. An optional tie-breaker (back-nine
 - **Finalize:** validates (every player has a tee, CH and quota; no group > 4), snapshots quotas, sends emails (BR-12), and locks groups.
 - **In Progress:** starts at the first tee time. Players enter scores. The admin may still correct anything (audited).
 - **Scoring Closed:** the admin closes scoring. Players can no longer edit. The admin reviews plates, payments and payouts.
-- **Closed:** results published to history and season standings. Read-only. The admin can reopen with a reason (audited).
+- **Closed:** results published to history and season standings. Scores, winners and award amounts are read-only; the admin can reopen with a reason (audited). Marking an existing award disbursed is permitted after close and audited without changing the pot or standings.
 
 ### BR-12 Notifications
 On Finalize, each player receives an email with date, course, tee time, group members, tee box, course handicap and quota (front/back), plus a sign-in link. Emails are sent through an outbox so a failure never blocks finalizing, and the admin sees the send status per player.
 
 ### BR-13 Score entry
 - A player edits their own card freely until they **Post** (requires all 18 holes). After posting, only the admin can change it.
+- The admin can enter a complete paper card after the round for a non-app participant, correct posted scores, and adjust Blue Plate winners, with a reason and before/after audit. These actions are permitted before Closed, including Scoring Closed; changes after Closed require reopening (Q-04, ADR-0010).
 - Entry works **offline**. Scores queue on the device and sync when signal returns. If two devices edit the same hole, the server keeps the latest save, records both, and shows a conflict to the admin (Q-04).
 
 ### BR-14 Season standings
@@ -226,7 +231,7 @@ A five-step wizard: **Details → Players → Foursomes → Awards & Pairs → F
 ### 5.7 Payouts (`/admin/games/{id}/payouts`): admin only — mockup `07-payouts-light.png`
 - FR-$1 Buy-in tracker: paid toggle, method (Cash / Venmo / Pro shop / Other) and note per player. Every change is audited.
 - FR-$2 Payout calculation broken down line by line (BR-07) with plates awarded vs. unawarded.
-- FR-$3 Winners list (overall, front pair, back pair, Blue Plates) with amounts.
+- FR-$3 Winners list (individual overall, front pair, back pair, whole-round pair, Blue Plates) with integer-dollar amounts and an unpaid-winnings list; admin marks each award disbursed independently of buy-in status, including after close.
 - FR-$4 "Close & publish" (BR-11): results go to history and season standings, and an optional results email goes to players.
 - FR-$5 Export results to CSV.
 
@@ -262,6 +267,7 @@ A five-step wizard: **Details → Players → Foursomes → Awards & Pairs → F
 `Game` 1—* `BluePlate` (hole, type, GIR required, amount) 1—* `BluePlateClaim` (game player, claimed at, GIR attested, admin confirmed)
 `Game` 1—* `RandomPair` (player A, player B, draw id, seed hash)
 `Game` 1—1 `PayoutResult` (inputs JSON, outputs JSON, rules version, calculated at, closed by)
+`PayoutResult` 1—* `WinningsAward` (winner game-player id, category, integer-dollar amount, disbursed flag, disbursed by/at, rowversion); outstanding awards remain queryable across games independently of `GamePlayer.paid` (buy-in).
 `AuditEvent` (actor, action, entity, entity id, before JSON, after JSON, at, correlation id)
 `OutboxMessage` (type, payload, status, attempts, last error)
 
@@ -288,21 +294,21 @@ A five-step wizard: **Details → Players → Foursomes → Awards & Pairs → F
 - No USGA GHIN API access today, so all GHIN features sit behind an interface that can be added later.
 - Built by one product owner with GitHub Copilot doing most of the coding, so simplicity and strong automated tests beat clever design.
 
-## 11. Open questions (decisions needed)
-Each has a **recommended default** that Copilot uses until you decide otherwise. Record the decision in `docs/adr/`.
+## 11. Decisions and remaining open questions
+Q-01 through Q-10 were accepted on 2026-12-08, including follow-up clarifications. ADR-0006 already covers ICC course/brand data; these decisions use ADR-0007 through ADR-0016. Q-11 through Q-13 remain open recommendations.
 
-| ID | Question | Recommended default |
+| ID | Question | Decision / remaining recommendation |
 |---|---|---|
-| Q-01 | With an odd quota, does the extra point go to the front or back nine? | Back nine (configurable) |
-| Q-02 | Random pairs and the overall winner: rank by **net** (points − quota) or raw points? | Net, so higher handicaps are not favored |
-| Q-03 | What happens with an odd number of players in the random draw? | Blind-draw partner (BR-08); admin can override |
-| Q-04 | Can one person (group scorer) enter scores for the whole foursome? | v1: each player enters their own; admin can enter for anyone. Group scorer is optional in Release 2 |
-| Q-05 | Unclaimed Blue Plates: roll into the main pot or carry over to next week? | Roll into this week's main pot |
-| Q-06 | Leftover rounding pennies, and should payouts round to whole dollars? | Pennies go to the overall winner; whole-dollar rounding is optional per game |
-| Q-07 | Ties: split or tie-break? | Split evenly |
-| Q-08 | The random-pair section mentions "highest overall", but the payout section pays only front and back. Is there an overall pair prize? | No overall pair prize (pays only front and back as in the payout rules) |
-| Q-09 | Do non-paid players still appear on the leaderboard and win prizes? | They play and appear, but are **ineligible** for prizes until marked paid |
-| Q-10 | Should the 18th-hole "longest putt" be confirmed by group members? | Admin confirms all plates before close (BR-06c) |
+| Q-01 | Odd quota allocation? | Default Back; admin Front/Back game toggle, snapshotted at Finalize. [ADR-0007](adr/0007-odd-quota-setting.md) |
+| Q-02 | Prize ranking? | Actual individual/pair net for the relevant game category. [ADR-0008](adr/0008-net-prize-ranking.md) |
+| Q-03 | Odd-field pair? | Blind donor must be another paid player; blind winning half goes to individual overall winner in each of three pair categories. [ADR-0009](adr/0009-blind-pairs.md) |
+| Q-04 | Paper cards and corrections? | Admin enters paper cards, corrects posted scores and plate winners with audit; closed-result changes require reopening. Group scorer remains Phase 2. [ADR-0010](adr/0010-admin-scoring-and-corrections.md) |
+| Q-05 | Uncollected winnings? | Owed to named winner until admin marks disbursed, even after close; never rolled into another pot. No-winner plates block settlement. [ADR-0011](adr/0011-unpaid-winnings.md) |
+| Q-06 | Money rounding? | Integer dollars only; floor shares and pair halves; all residual dollars to individual overall winner. [ADR-0012](adr/0012-whole-dollar-money.md) |
+| Q-07 | Prize ties? | Gross-stroke comparison 18 back through 1; pair gross sums; fully identical cards block settlement for admin resolution. [ADR-0013](adr/0013-reverse-hole-tiebreak.md) |
+| Q-08 | Prize categories and pot split? | Four equal main-pot shares: individual overall, pair front, pair back, pair whole round. [ADR-0014](adr/0014-four-prize-shares.md) |
+| Q-09 | Unpaid buy-ins? | Visible but prize-ineligible until admin marks paid; both pair members and any blind donor must qualify. [ADR-0015](adr/0015-paid-prize-eligibility.md) |
+| Q-10 | Plate confirmation? | Admin confirms or overrides every plate winner, including longest putt. [ADR-0016](adr/0016-admin-plate-confirmation.md) |
 | Q-11 | Should the combo tees (Blue/White, White/Gold, Gold/Silver, Silver/Green) be selectable in the weekly game? | Seeded but **inactive**; the admin can switch any on per course |
 | Q-12 | Do any women play, and should the Ladies rating set be supported in v1? | Yes: `ratingSet` on the player (default Men). Blue and Blue/White are blocked for Ladies (no rating on the card) |
 | Q-13 | May the app use the ICC name and monogram? | Assume yes for the private group; get the club's written OK before wider use and swap in the official vector logo |
