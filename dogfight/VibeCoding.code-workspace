@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		}
+	],
+	"settings": {
+    "chat.tools.terminal.autoApprove": {
+      // Safe, everyday commands
+      "npm": true, "npx": true, "pnpm": true, "node": true,
+      "git status": true, "git diff": true, "git log": true, "git add": true, "git commit": true,
+      "docker compose": true, "docker ps": true, "docker logs": true,
+      "python": true, "pytest": true, "ls": true, "cat": true, "mkdir": true,
+      "Get-ChildItem": true, "Get-Content": true, "Select-String": true,
+      // Always ask first
+      "git push": false, "rm": false, "rmdir": false, "del": false,
+      "Remove-Item": false, "curl": false, "wget": false, "chmod": false, "kill": false
+    }
+	
+}
