@@ -4,6 +4,139 @@ A mobile-first web app (iPhone, iPad and browser) for running the Inverness Coun
 
 This kit holds the **requirements, design, plan and Copilot setup**. GitHub Copilot uses it to build the application step by step, test-first.
 
+## Development environment (US-0.1)
+
+The solution now contains the four empty .NET layers, three .NET test projects,
+and an empty React application. There are no game features, authentication,
+database schema, migrations, or Azure resources yet.
+
+A **Dev Container** is a Docker-based development machine opened inside VS Code;
+it supplies the tools without replacing your Windows installations. This one
+contains .NET 10, Node 22, PowerShell, GNU Make, Azure CLI (`az`), Azure Developer
+CLI (`azd`), and GitHub CLI (`gh`), alongside a SQL Server 2022 Developer container.
+
+### Open and verify
+
+1. Install/start Docker Desktop using Linux containers, install the VS Code
+   **Dev Containers** extension, and have PowerShell 7 (`pwsh`) on the host PATH.
+   Allow sufficient Docker memory for SQL Server (at least 2 GB for SQL alone).
+2. In VS Code choose **File > Open Folder**, select this `dogfight` directory,
+   then **Ctrl+Shift+P > Dev Containers: Reopen in Container**.
+3. Wait for setup and browser downloads to finish. The first open generates an
+   ignored `.env` with a random local SQL password. Never commit or share it.
+4. Open **Terminal > New Terminal**, then run:
+
+   ```sh
+   make build
+   make test
+   make lint
+   make e2e
+   make db-check
+   ```
+
+   Expected: zero build warnings/errors, three passing .NET smoke tests, one
+   passing React smoke test, clean lint/format checks, six passing browser tests
+   (desktop/iPhone/iPad, light/dark), and SQL returning `Ready = 1`.
+5. Run `make run`, open **Ports**, and click the browser icon for **5173**.
+   You should see **Dogfight** and **Development environment ready. Game features
+   are not implemented yet.** The empty API also listens on **5050**; `/` returns
+   **404**, intentionally. **Ctrl+C** stops the development servers.
+
+`make setup` can be rerun to restore the committed dependency locks. Make is just
+a short command dispatcher; its targets invoke the same PowerShell script, so
+`pwsh -File .\build.ps1 test` is the Windows equivalent when using matching local
+.NET 10 and Node 22.12+ tools. `make test` covers the new scaffold, not the Python
+executable specification or future game behavior.
+
+### Restricted-network package feeds
+
+The default container uses the public npm and NuGet feeds. If your organization
+requires approved package proxies, create an ignored `.devcontainer/.env` before
+rebuilding the container:
+
+```dotenv
+DOGFIGHT_NPM_REGISTRY=https://your-approved-feed.example/npm/
+DOGFIGHT_NUGET_SOURCE=https://your-approved-feed.example/nuget/v3/index.json
+```
+
+Use the feeds already approved/configured on your host, not arbitrary mirrors.
+The npm setting applies during image build (including Node feature installation)
+and at runtime; the NuGet setting applies to package restoration. These settings
+select sources; they do not configure authentication. Do not put credentials in
+feed URLs or build arguments. Never disable TLS verification.
+
+### Verification status (2026-12-09)
+
+- Using isolated Windows .NET 10 and Node 22 tools, `build.ps1 setup` restored
+  the locked dependencies successfully. Build completed with zero warnings or
+  errors; all three .NET tests, the React test, lint/type/format checks, and
+  all six browser/accessibility tests passed.
+- The final Dev Container image and exact post-create command passed using
+  approved host package proxies configured only in the ignored local file.
+  Direct public-feed access fails on this host too; no TLS checks were disabled.
+- Inside the final container, build and incremental rebuild completed with zero
+  warnings/errors. All three .NET tests, the React test, lint/type/format checks,
+  and all six browser/accessibility tests passed without changing test timeouts.
+  Git resolved the repository root correctly and no orphaned test processes
+  remained after the browser suite.
+- SQL Server became healthy and `make db-check` returned `Ready = 1`.
+  After the browser suite, `make run` served the frontend with HTTP 200 and the
+  intentionally empty API with HTTP 404. Both validation services were stopped.
+- The coding-agent setup workflow is at the repository root, with Dogfight
+  working-directory and cache/SDK paths checked locally. Its execution on GitHub
+  remains unverified until the workflow is committed, pushed, and run.
+
+US-0.1 implementation and container acceptance are verified and ready for review.
+It is not closed or merged: human review and GitHub setup-workflow execution
+remain pending. The CI pipeline and test-environment deployment are separate
+Sprint 0 stories, US-0.2 and US-0.3.
+
+### Layout, dependencies, and boundaries
+
+- `Dogfight.sln`, `Directory.Build.props`, `global.json`, and `.editorconfig`
+  provide shared compiler/style settings. Warnings fail the .NET build.
+- The API references Infrastructure only as its **composition root** (the place
+  that will wire implementations to interfaces); business dependencies still
+  follow Architecture section 3. Domain has no project/package dependencies.
+- Root npm **workspaces** share one dependency lock and resolve dependencies for
+  the frontend and sibling `tests/e2e` directory. TypeScript strict checking also
+  covers the Playwright configuration and E2E tests.
+  Container `node_modules` directories use Linux Docker volumes for reliable
+  worker/browser startup and to keep platform-specific packages separate from
+  Windows installations. Setup assigns only those volume roots to `vscode`.
+  The container uses Docker's init process to reap exited browser/dev-server
+  children so stale process IDs cannot block later Vite starts.
+- In the container, .NET's `UseArtifactsOutput`/`ArtifactsPath` settings put build
+  outputs under `/home/vscode/.cache/dogfight-artifacts`, away from Windows
+  bind-mount timestamp/ownership restrictions and host build outputs.
+  `make run` resolves the API's actual output path through MSBuild. Recreating the
+  container discards these generated outputs; rerun `make build` afterwards.
+- xUnit v3 runs the .NET placeholders; `WebApplicationFactory` starts the API
+  in-process for its smoke test. Vitest/Testing Library test React without a real
+  browser; Playwright and axe check rendering and basic accessibility in browsers.
+  ESLint, TypeScript, Prettier, and .NET formatting/analyzers enforce code quality.
+  These are development/test dependencies, not game functionality. TypeScript 6
+  is retained because the selected ESLint integration does not yet support 7.
+- SQL is reachable as `sql:1433` only on the container network; it is not published
+  to the host. Its data persists in the Compose project's `sql-data` volume.
+  Keep the matching `.env`: changing the file alone does not reset SQL's stored
+  password. The Compose project is named `dogfight-dev`; do not run a second copy
+  against that same project name.
+- The container mounts the `VibeCoding` repository at `/workspaces/VibeCoding`
+  and opens `/workspaces/VibeCoding/dogfight`. Mounting the repository root keeps
+  `.git` available even though VS Code opens the nested application folder.
+  Setup trusts only that Git directory inside the container to handle Windows
+  bind-mount ownership; it does not change host Git settings or trust all paths.
+- The dev container mounts Docker's socket to support `make db-check`. Only
+  trusted project code should run there: that socket grants host Docker access.
+- GitHub requires coding-agent setup at the repository root:
+  [`../.github/workflows/copilot-setup-steps.yml`](../.github/workflows/copilot-setup-steps.yml).
+  Dogfight remains in the `VibeCoding` monorepo; the workflow runs commands in
+  `dogfight` and resolves SDK/lockfile inputs relative to the repository root.
+  This is setup only, not Sprint 0 CI or deployment.
+- Lockfiles pin application packages. Container base images and tool features use
+  supported release tags and can receive upstream updates on rebuild.
+
 ## Start here
 1. Read **[docs/PRD.md](docs/PRD.md)** and answer the open questions (§11). Each one has a recommended default.
 2. Course data is **done**: the ICC scorecard (rev. 4/26) is captured in [docs/reference/icc_course.json](docs/reference/icc_course.json) and verified ([readable view](docs/reference/ICC_SCORECARD.md)). The ICC logo, icons and theme tokens are in [assets/brand/](assets/brand/README.md).

@@ -1,0 +1,11 @@
+{
+  "name": "dogfight",
+  "type": "module",
+  "private": true,
+  "workspaces": [
+    "src/web"
+  ],
+  "engines": {
+    "node": ">=22.12.0 <23"
+  }
+}

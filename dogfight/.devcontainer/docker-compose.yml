@@ -1,0 +1,45 @@
+name: dogfight-dev
+
+services:
+  dev:
+    init: true
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NPM_CONFIG_REGISTRY: ${DOGFIGHT_NPM_REGISTRY:-https://registry.npmjs.org/}
+    command: sleep infinity
+    environment:
+      RestoreSources: ${DOGFIGHT_NUGET_SOURCE:-https://api.nuget.org/v3/index.json}
+      UseArtifactsOutput: "true"
+      ArtifactsPath: /home/vscode/.cache/dogfight-artifacts
+    volumes:
+      - ../..:/workspaces/VibeCoding:cached
+      - node-modules:/workspaces/VibeCoding/dogfight/node_modules
+      - web-node-modules:/workspaces/VibeCoding/dogfight/src/web/node_modules
+    depends_on:
+      sql:
+        condition: service_healthy
+
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+    env_file:
+      - ../.env
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -Q "SELECT 1" > /dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  sql-data:
+  node-modules:
+  web-node-modules:

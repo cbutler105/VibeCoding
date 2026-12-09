@@ -17,9 +17,10 @@
 ### F0.1 Repository and environment
 **US-0.1 Dev environment** (M, M)
 *As the developer, I want a one-command dev environment so that Copilot's coding agent and I build and test identically.*
+- **Status (2026-12-09):** implementation and container acceptance verified: setup, build/rebuild, all tests, lint/types, SQL readiness, Git access and app startup pass. Approved package proxies stay in ignored local configuration. Ready for review, not closed or merged; human review and GitHub setup-workflow execution remain pending. See [README verification status](../README.md#verification-status-2026-12-09).
 - **Given** a fresh clone **when** I open it in VS Code **then** the dev container starts with the .NET 10 SDK, Node 22 LTS, the SQL Server container, the Azure CLI, `azd` and `gh`.
 - **Given** the container **when** I run `make test` (or `./build.ps1 test`) **then** all back-end and front-end tests run.
-- Tasks: [ ] `.devcontainer/devcontainer.json` + `docker-compose.yml` (SQL Server 2022) [ ] solution and projects per [ARCHITECTURE.md §3](ARCHITECTURE.md#3-repository-layout-monorepo) [ ] `Directory.Build.props` (nullable, warnings as errors, analyzers) [ ] `.editorconfig` [ ] Vite + React + TypeScript strict app in `src/web` [ ] ESLint + Prettier [ ] `Makefile` targets: setup, build, test, lint, e2e, run [ ] `.github/copilot-setup-steps.yml` so the cloud coding agent can build and test
+- Tasks: [x] `.devcontainer/devcontainer.json` + `docker-compose.yml` (SQL Server 2022) [x] solution and projects per [ARCHITECTURE.md §3](ARCHITECTURE.md#3-repository-layout-monorepo) [x] `Directory.Build.props` (nullable, warnings as errors, analyzers) [x] `.editorconfig` [x] Vite + React + TypeScript strict app in `src/web` [x] ESLint + Prettier [x] `Makefile` targets: setup, build, test, lint, e2e, run [x] repository-root `.github/workflows/copilot-setup-steps.yml` so the cloud coding agent can build and test (commands run in `dogfight`)
 
 **US-0.2 CI pipeline** (M, M)
 *As the product owner, I want every PR automatically built, tested and scanned so that broken or insecure code cannot merge.*

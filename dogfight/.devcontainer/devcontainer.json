@@ -1,0 +1,41 @@
+{
+  "name": "Dogfight",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/VibeCoding/dogfight",
+  "remoteUser": "vscode",
+  "shutdownAction": "stopCompose",
+  "initializeCommand": "pwsh -NoProfile -File .devcontainer/initialize.ps1",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/powershell:1": {},
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/azure/azure-dev/azd:0.2.0": {},
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+  "forwardPorts": [5173, 5050],
+  "portsAttributes": {
+    "5173": {
+      "label": "Dogfight web",
+      "onAutoForward": "notify"
+    },
+    "5050": {
+      "label": "Dogfight empty API",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "sudo chown vscode:vscode node_modules src/web/node_modules && git config --global --add safe.directory /workspaces/VibeCoding && make setup && npx playwright install --with-deps chromium webkit",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-playwright.playwright"
+      ]
+    }
+  }
+}
