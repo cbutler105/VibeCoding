@@ -87,14 +87,22 @@ URLs; organization-specific tarball URLs would bypass that registry selection.
 - SQL Server became healthy and `make db-check` returned `Ready = 1`.
   After the browser suite, `make run` served the frontend with HTTP 200 and the
   intentionally empty API with HTTP 404. Both validation services were stopped.
-- The coding-agent setup workflow is at the repository root, with Dogfight
-  working-directory and cache/SDK paths checked locally. Its execution on GitHub
-  remains unverified until the workflow is committed, pushed, and run.
+- [PR #1](https://github.com/cbutler105/VibeCoding/pull/1) merged on 2026-12-09
+  at commit `30a44f8ad4bced639aab0aed0a2659f49d8d902e`. The product owner
+  recorded acceptance; this is not an independent collaborator approval.
+- The repository-root coding-agent setup workflow was dispatched on merged
+  `main`: [GitHub run 48403607975](https://github.com/cbutler105/VibeCoding/actions/runs/48403607975).
+  Checkout, .NET 10 and Node 22 installation, and locked dependency restoration
+  passed, as did Chromium/WebKit browser and system dependency installation.
+  The complete workflow succeeded on 2026-12-09 against merge commit `30a44f8`.
 
-US-0.1 implementation and container acceptance are verified and ready for review.
-It is not closed or merged: human review and GitHub setup-workflow execution
-remain pending. The CI pipeline and test-environment deployment are separate
-Sprint 0 stories, US-0.2 and US-0.3.
+US-0.1 is closed for implementation/setup tracking: implementation and container
+acceptance are verified, PR #1 is merged with owner acceptance, and the GitHub
+setup workflow passed. Independent collaborator approval was not recorded.
+This setup workflow restores dependencies and installs browsers; it does not run
+build, tests or lint, and does not prove a coding-agent task ran end to end.
+The CI pipeline and test-environment deployment are separate Sprint 0 stories,
+US-0.2 and US-0.3.
 
 ### Layout, dependencies, and boundaries
 
