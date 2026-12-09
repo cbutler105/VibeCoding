@@ -45,8 +45,9 @@ CLI (`azd`), and GitHub CLI (`gh`), alongside a SQL Server 2022 Developer contai
 `make setup` can be rerun to restore the committed dependency locks. Make is just
 a short command dispatcher; its targets invoke the same PowerShell script, so
 `pwsh -File .\build.ps1 test` is the Windows equivalent when using matching local
-.NET 10 and Node 22.12+ tools. `make test` covers the new scaffold, not the Python
-executable specification or future game behavior.
+.NET 10 and Node 22.22.2+ (within major 22) tools, as required by the locked jsdom
+version. `make test` covers the new scaffold, not the Python executable
+specification or future game behavior.
 
 ### Restricted-network package feeds
 
@@ -64,6 +65,10 @@ The npm setting applies during image build (including Node feature installation)
 and at runtime; the NuGet setting applies to package restoration. These settings
 select sources; they do not configure authentication. Do not put credentials in
 feed URLs or build arguments. Never disable TLS verification.
+
+The npm lockfile uses public npm tarball URLs, preserving locked versions and
+integrity hashes. npm can substitute the configured registry for these standard
+URLs; organization-specific tarball URLs would bypass that registry selection.
 
 ### Verification status (2026-12-09)
 

@@ -27,11 +27,9 @@ if ($Task -eq 'db-check') {
 }
 
 $nodeVersion = & node --version
-if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v22\.(\d+)\.') {
-    throw 'Node 22.12+ (major 22) is required. Reopen in the development container.'
-}
-if ([int] $Matches[1] -lt 12) {
-    throw 'Node 22.12 or newer within major 22 is required.'
+if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v(22\.\d+\.\d+)$' -or
+    [version] $Matches[1] -lt [version] '22.22.2') {
+    throw 'Node 22.22.2 or newer within major 22 is required. Reopen in the development container.'
 }
 $sdkVersion = & dotnet --version
 if ($LASTEXITCODE -ne 0 -or $sdkVersion -notmatch '^10\.') {
