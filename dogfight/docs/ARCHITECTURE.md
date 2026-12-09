@@ -32,7 +32,7 @@ Before choosing any technology, we reduced the problem to what is actually true:
 | Back end | **ASP.NET Core Minimal APIs on .NET 10 (LTS)** | Modern successor to the ASP.NET you know. Minimal ceremony, fast, first-class OpenAPI. |
 | Validation | **FluentValidation** | Readable rules, one validator per request. |
 | Data access | **EF Core 10 + Azure SQL** | Your SQL strength. Code-first migrations are reviewed in PRs. Use rowversion for concurrency. |
-| Domain | **`Dogfight.Domain`** (plain C#, `decimal` money, no dependencies) | The rules engine. 100% unit-tested. |
+| Domain | **`Dogfight.Domain`** (plain C#, integer-dollar money, decimal handicaps/ratings, no dependencies) | The rules engine. 100% unit-tested. |
 | Identity | **Microsoft Entra External ID** (email one-time passcode for players; passkey or MFA for admins) | No passwords to store. Free tier covers a club. |
 | Email | **Azure Communication Services Email** + outbox table | Reliable sends that never block finalizing. |
 | Hosting | **Azure Static Web Apps** (front end) + **Azure Container Apps** (API, scale to zero) | Low cost, PR preview environments and managed TLS. |
@@ -86,14 +86,20 @@ dogfight/
 | `POST /api/games/{id}:finalize` • `:start` • `:close-scoring` • `:close` • `:reopen` | admin | State transitions (BR-11) |
 | `POST /api/games/{id}/pairs:draw` | admin | Random pairs (BR-08) |
 | `GET /api/games/{id}/scorecards/me` • `PUT .../holes/{n}` • `POST .../post` | player | Score entry (idempotent PUT with client request ID) |
+| `PUT /api/games/{id}/scorecards/{gamePlayerId}/holes/{n}` | admin | Audited paper-card entry and posted-score corrections; closed results require reopen |
 | `POST /api/games/{id}/blue-plates/{hole}/claims` | player | Claim a plate |
 | `PUT /api/games/{id}/blue-plates/{hole}/winner` | admin | Confirm or override a plate winner |
 | `PUT /api/games/{id}/payments/{gamePlayerId}` | admin | Paid flag and method |
 | `GET /api/games/{id}/leaderboard` | any / viewer link | Leaderboard snapshot (ETag; poll every 15 seconds) |
 | `GET /api/games/{id}/payouts` | admin (players see provisional) | Calculated payouts (BR-07) |
+| `GET /api/winnings?disbursed=false` • `PUT /api/winnings/{awardId}/disbursement` | admin | Outstanding named awards across games; audited disbursement after close permitted |
 | `GET /api/standings?season=2026` • `GET /api/games?status=closed` | any | History and season standings |
 
 Conventions: JSON camelCase; `ProblemDetails` (RFC 9457) errors; `If-Match` with rowversion for admin edits; `Idempotency-Key` on score writes; UTC on the wire and Central Time in the UI.
+Money is represented as integer dollars, never decimal strings or fractional JSON
+numbers. Keep buy-in payment separate from winnings disbursement. Resolve
+eligible net winners and reverse-hole ties before allocating four prize shares;
+store named award liabilities independently of mutable disbursement status.
 
 ## 5. Key flows
 
@@ -112,3 +118,4 @@ Validate (BR-11), snapshot CH and quotas, set status to Finalized, write one `Ou
 - [ADR-0003](adr/0003-polling-over-websockets.md): 15-second polling instead of SignalR for v1
 - [ADR-0004](adr/0004-entra-external-id-passwordless.md): Passwordless identity with Entra External ID
 - [ADR-0005](adr/0005-azure-serverless-hosting.md): Static Web Apps + Container Apps + Azure SQL serverless
+- [PRD decision register](PRD.md#11-decisions-and-remaining-open-questions): Q-01 through Q-10, ADR-0007 through ADR-0016

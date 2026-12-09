@@ -63,10 +63,11 @@
 
 **US-1.3 Quota** (M, S) · BR-03
 - **Given** CH 21 **then** quota 15 = front 7 / back 8. **Given** CH 40 **then** quota 0 and a warning flag. **Given** CH −3 **then** quota 39.
+- **Given** quota 15 and the admin chooses Front **then** 8/7; Back (default) yields 7/8. Finalize snapshots the choice and quotas.
 - Tasks: [ ] `Quota.From(int courseHandicap, QuotaSettings settings)` [ ] odd-split setting [ ] golden vectors
 
 **US-1.4 Round result and pace** (M, S) · BR-04, BR-05
-- **Given** the `brief-worked-example` vector **then** front +1, back +4, total +5.
+- **Given** the `brief-worked-example-icc` vector **then** front +1, back +4, total +5.
 - **Given** 13 holes played, 21 points and quota 24 **then** pace = 21 − 24 × 13/18 = +3.7 (one decimal).
 - Tasks: [ ] `RoundResult.Calculate(...)` [ ] `Pace.Calculate(...)` [ ] partial-round handling (nulls = not played)
 
@@ -76,11 +77,14 @@
 
 **US-1.6 Random pairs** (M, S) · BR-08
 - **Given** 20 players **then** 10 pairs, each player exactly once. **Given** 19 players **then** 9 pairs + 1 blind-draw pair (flagged). **Given** the same seed **then** the same pairs (reproducible audit).
+- **Given** a blind pair wins front, back or whole-round **then** the real member gets their half and the blind half goes to the individual overall winner. The donor is another paid eligible player; both cards are used for net and gross-sum tie-breaks.
 - Tasks: [ ] `PairDrawer.Draw(players, IRandomSource)` [ ] crypto-random production source and seeded test source
 
 **US-1.7 Payout engine** (M, M) · BR-07, BR-09
-- **Given** every `payouts` golden vector **then** each amount matches to the cent. **Given** plate total > pot **then** an error. **Given** 2 tied overall winners **then** an even split. **Given** unpaid players **then** they are excluded from the pot and from prizes (Q-09).
-- Tasks: [ ] `PayoutCalculator.Calculate(PayoutInput) → PayoutResult` (includes rounding remainder) [ ] money as `decimal` only [ ] property test: sum of all payouts + remainder = pot
+- **Given** every `payouts` vector **then** each amount matches in integer dollars. **Given** $400 pot and $96 plates **then** four $76 shares and $38 per pair member. **Given** $340 pot and $96 plates **then** individual $64 and six pair-member awards of $30.
+- **Given** plate total > pot, a configured plate without a confirmed eligible winner, or no eligible category winner **then** settlement is blocked. **Given** unpaid players **then** exclude them from pot and prizes; both pair members and blind donors must be paid.
+- **Given** tied category net **then** compare individual gross strokes / pair gross sums on 18 back through 1; still identical blocks for audited admin resolution, never an automatic split.
+- Tasks: [ ] `PayoutCalculator.Calculate(PayoutInput) → PayoutResult` [ ] checked integer-dollar money only [ ] eligible winner selection for individual, front/back/whole-round pairs [ ] property test: all named awards sum exactly to pot, including residual and blind transfers [ ] load `payout_errors` and `prize_winners` vectors
 
 **US-1.8 Game state machine** (M, S) · BR-11
 - **Given** a Draft game **when** Start is requested **then** an error (must finalize first). **Given** a Closed game **when** a score edit is attempted **then** an error. **Given** Reopen without a reason **then** an error.
@@ -166,12 +170,13 @@
 - **Given** 18 holes entered **when** I post **then** the card is locked and the leaderboard shows a final result. **Given** 17 holes **then** Post is disabled with the reason.
 
 **US-5.5 Admin score correction** (M, S)
-- Tasks: [ ] admin edits any card in any state before Closed, with a required reason, audited
+- **Given** a foursome used paper **then** admin enters complete cards after the round, including during Scoring Closed. **Given** a posted card **then** admin corrects it with a reason and before/after audit. Closed-result changes require reopen.
+- Tasks: [ ] admin-only entry/correction endpoint + UI [ ] recompute affected results before close [ ] authorization and audit tests
 
 ## Epic E6: Blue Plates
 **US-6.1 Claim a plate** (M, M) · FR-S5, BR-06 — UI on eligible holes, GIR prompt, "you are the current leader" state.
 **US-6.2 Leaders panel** (M, S) · FR-L3
-**US-6.3 Admin confirm or override** (M, S) · BR-06c — required before close.
+**US-6.3 Admin confirm or override** (M, S) · BR-06c — all plates, including longest putt; changes audited and closed-result changes require reopen; missing eligible winner blocks close.
 
 ## Epic E7: Random pairs
 **US-7.1 Draw pairs** (M, S) · FR-G4, BR-08 — admin-only; redraw allowed until the first tee time; audit seed hash.
@@ -188,9 +193,12 @@
 
 ## Epic E9: Payments, payouts and close
 **US-9.1 Buy-in tracker** (M, S) · FR-$1
-**US-9.2 Payout breakdown** (M, M) · FR-$2, FR-$3, BR-07 — server-calculated, shown line by line, matching golden vectors.
-**US-9.3 Close scoring and close game** (M, M) · FR-$4, BR-11 — blocks if any plate is unconfirmed or the pot is insufficient; stores the `PayoutResult` snapshot.
+**US-9.2 Payout breakdown** (M, M) · FR-$2, FR-$3, BR-07 — four categories (individual overall, pair front/back/whole round), integer dollars, residual/blind transfers, line-by-line server calculation matching vectors.
+**US-9.3 Close scoring and close game** (M, M) · FR-$4, BR-11 — blocks for unresolved ties, missing eligible winners, unconfirmed plates or insufficient pot; stores `PayoutResult`, paid-buy-in snapshot and named awards.
 **US-9.4 Export results CSV** (S, S) · FR-$5
+**US-9.5 Unpaid winnings and disbursement** (M, M) · BR-07, Q-05
+- **Given** an award not collected **then** it stays on the cross-game unpaid-winnings list, never a later pot. **Given** an admin marks paid after close **then** actor/time and audit are recorded without changing the award, results or buy-in flag.
+- Tasks: [ ] `WinningsAward` persistence [ ] admin list and mark-paid UI/API [ ] authorization, concurrency, audit, duplicate-request and closed-game disbursement tests [ ] reconcile already-disbursed awards before closing revised results
 
 ## Epic E10: Home, history and standings
 **US-10.1 Home page** (M, M) · FR-H1..H4 (mockup 01)

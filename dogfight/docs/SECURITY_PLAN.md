@@ -32,7 +32,7 @@
 - **SR-04** Every endpoint declares an authorization policy. `RequireAuthorization()` is the default (fallback policy), and anonymous access must be explicit.
 - **SR-05** Input validation on every request (FluentValidation). Output encoding is React's default. Never use `dangerouslySetInnerHTML`.
 - **SR-06** EF Core parameterized queries only. Raw SQL is banned unless reviewed and parameterized.
-- **SR-07** Money and scores are calculated on the server with `decimal`. Client-sent calculated values are ignored.
+- **SR-07** Money and scores are calculated on the server. Money uses checked integer whole-dollar arithmetic; handicaps/ratings retain decimal precision (ADR-0012). Client-sent calculated values are ignored.
 - **SR-08** Tokens: no tokens in localStorage. Use MSAL's in-memory or session cache, with refresh via MSAL.
 - **SR-09** Errors return ProblemDetails with no stack traces in production. A correlation ID is logged.
 - **SR-10** Logging: never log email, tokens or full request bodies. Structured logs carry IDs only.
@@ -43,6 +43,9 @@
 - **SR-15** Viewer (TV) link is a long, random, revocable token with read-only scope that exposes no emails.
 - **SR-16** Email: SPF, DKIM and DMARC on the sending domain. Templates contain no secrets and links go only to the app domain.
 - **SR-17** Admin actions on money (payment toggles, overrides, close or reopen) require a recent sign-in (step-up after 12 hours).
+- **SR-18** Winnings disbursement is admin-only, concurrency-protected and audited
+  with actor/time. It may change after game close without changing award amounts,
+  winners, the pot or standings. Result changes require reopening and reconciliation.
 
 ## 4. Secure SDLC gates (GitHub)
 | Gate | When | Blocks merge? |

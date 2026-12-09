@@ -23,6 +23,7 @@
       4
     ]
   },
+  "rules_version": "2026-12-08-decisions-0007-0016",
   "hole_points": [
     {
       "par": 3,
@@ -1597,6 +1598,13 @@
       "total": 0,
       "front": 0,
       "back": 0
+    },
+    {
+      "course_handicap": 21,
+      "odd_nine": "front",
+      "total": 15,
+      "front": 8,
+      "back": 7
     }
   ],
   "round": [
@@ -1657,122 +1665,554 @@
   "payouts": [
     {
       "paid_players": 16,
-      "buy_in": "20.00",
+      "buy_in": 20,
       "blue_plates_awarded": 8,
-      "blue_plate_amount": "12.00",
-      "overall_winners": 1,
-      "pair_front_winning_pairs": 1,
-      "pair_back_winning_pairs": 1,
-      "pot": "320.00",
-      "blue_plate_total": "96.00",
-      "remainder": "224.00",
-      "third": "74.66",
-      "overall_each": "74.66",
-      "pair_front_each_player": "37.33",
-      "pair_back_each_player": "37.33",
-      "unallocated_rounding": "0.02"
+      "blue_plate_amount": 12,
+      "blind_categories": [],
+      "pot": 320,
+      "blue_plate_total": 96,
+      "remainder": 224,
+      "quarter": 56,
+      "overall_award": 56,
+      "pair_front_each_player": 28,
+      "pair_back_each_player": 28,
+      "pair_overall_each_player": 28,
+      "rounding_to_overall": 0,
+      "blind_to_overall": 0,
+      "allocated_total": 320
     },
     {
       "paid_players": 18,
-      "buy_in": "20.00",
+      "buy_in": 20,
       "blue_plates_awarded": 8,
-      "blue_plate_amount": "12.00",
-      "overall_winners": 1,
-      "pair_front_winning_pairs": 1,
-      "pair_back_winning_pairs": 1,
-      "pot": "360.00",
-      "blue_plate_total": "96.00",
-      "remainder": "264.00",
-      "third": "88.00",
-      "overall_each": "88.00",
-      "pair_front_each_player": "44.00",
-      "pair_back_each_player": "44.00",
-      "unallocated_rounding": "0.00"
+      "blue_plate_amount": 12,
+      "blind_categories": [],
+      "pot": 360,
+      "blue_plate_total": 96,
+      "remainder": 264,
+      "quarter": 66,
+      "overall_award": 66,
+      "pair_front_each_player": 33,
+      "pair_back_each_player": 33,
+      "pair_overall_each_player": 33,
+      "rounding_to_overall": 0,
+      "blind_to_overall": 0,
+      "allocated_total": 360
     },
     {
       "paid_players": 20,
-      "buy_in": "20.00",
+      "buy_in": 20,
       "blue_plates_awarded": 8,
-      "blue_plate_amount": "12.00",
-      "overall_winners": 1,
-      "pair_front_winning_pairs": 1,
-      "pair_back_winning_pairs": 1,
-      "pot": "400.00",
-      "blue_plate_total": "96.00",
-      "remainder": "304.00",
-      "third": "101.33",
-      "overall_each": "101.33",
-      "pair_front_each_player": "50.66",
-      "pair_back_each_player": "50.66",
-      "unallocated_rounding": "0.03"
+      "blue_plate_amount": 12,
+      "blind_categories": [],
+      "pot": 400,
+      "blue_plate_total": 96,
+      "remainder": 304,
+      "quarter": 76,
+      "overall_award": 76,
+      "pair_front_each_player": 38,
+      "pair_back_each_player": 38,
+      "pair_overall_each_player": 38,
+      "rounding_to_overall": 0,
+      "blind_to_overall": 0,
+      "allocated_total": 400
     },
     {
       "paid_players": 24,
-      "buy_in": "20.00",
+      "buy_in": 20,
       "blue_plates_awarded": 8,
-      "blue_plate_amount": "12.00",
-      "overall_winners": 1,
-      "pair_front_winning_pairs": 1,
-      "pair_back_winning_pairs": 1,
-      "pot": "480.00",
-      "blue_plate_total": "96.00",
-      "remainder": "384.00",
-      "third": "128.00",
-      "overall_each": "128.00",
-      "pair_front_each_player": "64.00",
-      "pair_back_each_player": "64.00",
-      "unallocated_rounding": "0.00"
-    },
-    {
-      "paid_players": 20,
-      "buy_in": "20.00",
-      "blue_plates_awarded": 6,
-      "blue_plate_amount": "12.00",
-      "overall_winners": 1,
-      "pair_front_winning_pairs": 1,
-      "pair_back_winning_pairs": 1,
-      "pot": "400.00",
-      "blue_plate_total": "72.00",
-      "remainder": "328.00",
-      "third": "109.33",
-      "overall_each": "109.33",
-      "pair_front_each_player": "54.66",
-      "pair_back_each_player": "54.66",
-      "unallocated_rounding": "0.03"
-    },
-    {
-      "paid_players": 20,
-      "buy_in": "20.00",
-      "blue_plates_awarded": 8,
-      "blue_plate_amount": "12.00",
-      "overall_winners": 2,
-      "pair_front_winning_pairs": 1,
-      "pair_back_winning_pairs": 1,
-      "pot": "400.00",
-      "blue_plate_total": "96.00",
-      "remainder": "304.00",
-      "third": "101.33",
-      "overall_each": "50.66",
-      "pair_front_each_player": "50.66",
-      "pair_back_each_player": "50.66",
-      "unallocated_rounding": "0.04"
+      "blue_plate_amount": 12,
+      "blind_categories": [],
+      "pot": 480,
+      "blue_plate_total": 96,
+      "remainder": 384,
+      "quarter": 96,
+      "overall_award": 96,
+      "pair_front_each_player": 48,
+      "pair_back_each_player": 48,
+      "pair_overall_each_player": 48,
+      "rounding_to_overall": 0,
+      "blind_to_overall": 0,
+      "allocated_total": 480
     },
     {
       "paid_players": 8,
-      "buy_in": "20.00",
+      "buy_in": 20,
       "blue_plates_awarded": 8,
-      "blue_plate_amount": "12.00",
-      "overall_winners": 1,
-      "pair_front_winning_pairs": 1,
-      "pair_back_winning_pairs": 1,
-      "pot": "160.00",
-      "blue_plate_total": "96.00",
-      "remainder": "64.00",
-      "third": "21.33",
-      "overall_each": "21.33",
-      "pair_front_each_player": "10.66",
-      "pair_back_each_player": "10.66",
-      "unallocated_rounding": "0.03"
+      "blue_plate_amount": 12,
+      "blind_categories": [],
+      "pot": 160,
+      "blue_plate_total": 96,
+      "remainder": 64,
+      "quarter": 16,
+      "overall_award": 16,
+      "pair_front_each_player": 8,
+      "pair_back_each_player": 8,
+      "pair_overall_each_player": 8,
+      "rounding_to_overall": 0,
+      "blind_to_overall": 0,
+      "allocated_total": 160
+    },
+    {
+      "paid_players": 17,
+      "buy_in": 20,
+      "blue_plates_awarded": 8,
+      "blue_plate_amount": 12,
+      "blind_categories": [],
+      "pot": 340,
+      "blue_plate_total": 96,
+      "remainder": 244,
+      "quarter": 61,
+      "overall_award": 64,
+      "pair_front_each_player": 30,
+      "pair_back_each_player": 30,
+      "pair_overall_each_player": 30,
+      "rounding_to_overall": 3,
+      "blind_to_overall": 0,
+      "allocated_total": 340
+    },
+    {
+      "paid_players": 20,
+      "buy_in": 20,
+      "blue_plates_awarded": 8,
+      "blue_plate_amount": 12,
+      "blind_categories": [
+        "front",
+        "overall"
+      ],
+      "pot": 400,
+      "blue_plate_total": 96,
+      "remainder": 304,
+      "quarter": 76,
+      "overall_award": 152,
+      "pair_front_each_player": 38,
+      "pair_back_each_player": 38,
+      "pair_overall_each_player": 38,
+      "rounding_to_overall": 0,
+      "blind_to_overall": 76,
+      "allocated_total": 400
+    }
+  ],
+  "payout_errors": [
+    {
+      "paid_players": 20,
+      "buy_in": 20,
+      "blue_plates_awarded": 6,
+      "blue_plate_amount": 12,
+      "error": "Every configured plate needs a confirmed eligible winner"
+    },
+    {
+      "paid_players": 4,
+      "buy_in": 20,
+      "blue_plates_awarded": 8,
+      "blue_plate_amount": 12,
+      "error": "Pot too small to fund blue plates"
+    }
+  ],
+  "prize_winners": [
+    {
+      "name": "individual-hole17",
+      "contestants": [
+        {
+          "id": "a",
+          "net": 5,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          "paid": [
+            true
+          ]
+        },
+        {
+          "id": "b",
+          "net": 5,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              5,
+              4
+            ]
+          ],
+          "paid": [
+            true
+          ]
+        }
+      ],
+      "winner": "a"
+    },
+    {
+      "name": "individual-net-first",
+      "contestants": [
+        {
+          "id": "a",
+          "net": 6,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          "paid": [
+            true
+          ]
+        },
+        {
+          "id": "b",
+          "net": 5,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              3,
+              3
+            ]
+          ],
+          "paid": [
+            true
+          ]
+        }
+      ],
+      "winner": "a"
+    },
+    {
+      "name": "pair-hole18",
+      "contestants": [
+        {
+          "id": "a",
+          "net": 5,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          "paid": [
+            true,
+            true
+          ]
+        },
+        {
+          "id": "b",
+          "net": 5,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              5
+            ]
+          ],
+          "paid": [
+            true,
+            true
+          ]
+        }
+      ],
+      "winner": "a"
+    },
+    {
+      "name": "pair-unpaid",
+      "contestants": [
+        {
+          "id": "a",
+          "net": 5,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          "paid": [
+            true,
+            true
+          ]
+        },
+        {
+          "id": "b",
+          "net": 20,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              3,
+              3
+            ]
+          ],
+          "paid": [
+            true,
+            false
+          ]
+        }
+      ],
+      "winner": "a"
+    },
+    {
+      "name": "identical-admin-resolution",
+      "contestants": [
+        {
+          "id": "a",
+          "net": 5,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          "paid": [
+            true
+          ]
+        },
+        {
+          "id": "b",
+          "net": 5,
+          "strokes": [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          "paid": [
+            true
+          ]
+        }
+      ],
+      "error": "Identical reverse-hole scores; admin resolution required"
     }
   ]
 }
