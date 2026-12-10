@@ -15,32 +15,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Check dependency-review API availability
-        id: preflight
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          endpoint="https://api.github.com/repos/${GITHUB_REPOSITORY}/dependency-graph/compare/${BASE_SHA}...${HEAD_SHA}"
-          http_code=$(curl -sS -o response.json -w "%{http_code}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            "$endpoint")
-          if [ "$http_code" = "200" ]; then
-            echo "supported=true" >> "$GITHUB_OUTPUT"
-          elif [ "$http_code" = "403" ]; then
-            echo "supported=false" >> "$GITHUB_OUTPUT"
-            echo "Dependency review API unavailable on this repository/plan; skipping gate." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Unexpected dependency-review API status: $http_code" >&2
-            cat response.json >&2
-            exit 1
-          fi
-
       - name: Review dependency changes
-        if: steps.preflight.outputs.supported == 'true'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
