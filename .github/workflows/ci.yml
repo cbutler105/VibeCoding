@@ -66,6 +66,14 @@ jobs:
           dotnet tool install --global dotnet-coverage
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
+      - name: Build and smoke the non-root API container without Azure
+        run: |
+          docker build --file src/Dogfight.Api/Dockerfile --tag dogfight-api:ci .
+          container="$(docker run --detach --rm --publish 127.0.0.1:8080:8080 dogfight-api:ci)"
+          trap 'docker stop "$container" >/dev/null' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/health |
+            python -c 'import json,sys; assert json.load(sys.stdin) == {"status": "Healthy"}'
+
       - name: Run .NET tests with coverage
         run: |
           dotnet-coverage collect "dotnet test tests/Dogfight.Domain.Tests/Dogfight.Domain.Tests.csproj --configuration Release --no-build --logger trx" -f cobertura -o artifacts/coverage/domain/coverage.cobertura.xml
