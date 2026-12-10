@@ -24,10 +24,10 @@
 
 **US-0.2 CI pipeline** (M, M)
 *As the product owner, I want every PR automatically built, tested and scanned so that broken or insecure code cannot merge.*
-- **Status (2026-12-10):** implementation in progress on `main`: added repository workflows for CI, CodeQL and dependency review, plus Dependabot configuration and coverage gating (back end/domain/front-end) in CI. Applying required-check branch protection is blocked by GitHub plan limits on this private repository (`HTTP 403: Upgrade to GitHub Pro or make this repository public`).
+- **Status (2026-12-10):** implementation complete except merge-protection enforcement: CI, CodeQL, dependency review and Dependabot automation are implemented with pinned Actions, coverage gates, and artifact uploads. Applying required-check branch protection is blocked by GitHub plan limits on this private repository (`HTTP 403: Upgrade to GitHub Pro or make this repository public`).
 - **Given** a PR **when** checks run **then** the pipeline does: build → unit tests → integration tests (Testcontainers) → front-end tests → lint/type check → coverage gate (back end ≥ 85%, Domain = 100%, front end ≥ 80%) → CodeQL (C# and JS/TS) → dependency review → Playwright smoke tests.
 - **Given** any failing check **then** merge is blocked by branch protection.
-- Tasks: [ ] `.github/workflows/ci.yml` [ ] `codeql.yml` [ ] `dependency-review.yml` [ ] `dependabot.yml` (nuget, npm, github-actions, weekly) [ ] branch protection + required checks [ ] pin Actions to commit SHAs [ ] upload coverage reports and the Playwright trace as artifacts
+- Tasks: [x] `.github/workflows/ci.yml` [x] `codeql.yml` [x] `dependency-review.yml` [x] `dependabot.yml` (nuget, npm, github-actions, weekly) [ ] branch protection + required checks (blocked by plan limits) [x] pin Actions to commit SHAs [x] upload coverage reports and the Playwright trace as artifacts
 
 **US-0.3 Infrastructure as code and deployment** (M, L)
 *As the product owner, I want environments created from code so that dev, test and prod are identical and reproducible.*
