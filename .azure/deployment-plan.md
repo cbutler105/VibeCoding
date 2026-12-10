@@ -32,7 +32,8 @@ reviewed idempotent migrations, smoke tests and offline contract validation.
 - [x] Review cost drivers with official Microsoft pricing sources; see
   [deployment runbook](../dogfight/docs/DEPLOYMENT.md). No monetary figure is
   supplied without an actual subscription/offer, region, currency and usage.
-- [ ] Complete CI, security checks and human review.
+- [x] Complete CI and security checks on implementation commit `2ca4b3c`.
+- [ ] Complete human review.
 - [ ] Complete all live acceptance after explicit cost/plan approval.
 
 The proposed resources are SWA Free, Container Apps Consumption (0-2 replicas,
@@ -56,7 +57,7 @@ OpenTelemetry instrumentation or future business schema is implemented here.
 - [x] Official azd JSON schema validates `dogfight/azure.yaml` locally.
 - [x] Read-only GitHub offline generator builds API and creates EF migration,
   idempotent SQL and package locks without Azure login or database access.
-- [ ] Full CI build, application tests, SQL integration, lint and security checks.
+- [x] Full CI build, application tests, SQL integration, lint and security checks.
 - [ ] azd package validation (schema validation above is complete).
 - [ ] Azure context/environment setup, role verification against real identities,
   SKU availability, quotas and Azure Policy checks.
@@ -86,3 +87,20 @@ Before any cloud execution, the user must approve a completed deployment plan an
 cost estimate based on an explicitly selected subscription, region and workload.
 No monetary estimate is available yet. Cost approval is not inferred from approval
 to implement this story.
+
+## 7. Validation proof
+
+- [Green implementation CI](https://github.com/cbutler105/VibeCoding/actions/runs/48644719069):
+  commit `2ca4b3c`, five .NET tests, one front-end test, six deployment contracts,
+  six Playwright cases; Docker build/liveness, Bicep compilation, reviewed SQL
+  verification and lint/type/format pass. Backend 96%, Domain 100%, web 100%.
+- [CodeQL](https://github.com/cbutler105/VibeCoding/actions/runs/48644719072):
+  C# and JavaScript/TypeScript pass.
+- [Dependency review](https://github.com/cbutler105/VibeCoding/actions/runs/48644719099): pass.
+- Local: Bicep 0.49.2, Actionlint 1.7.12, PowerShell parser, official azd schema,
+  deployment contracts and patch hygiene pass.
+- Draft PR #6 targets the US-0.2 feature branch so its diff contains one story.
+  After a human merges #4, retarget #6 to main and rerun checks. Do not merge this
+  PR into the dependency branch. No merge or protection changes were performed.
+- No live Azure validation, deployment or cost approval. Required owner decisions
+  and bootstrap steps are listed in the deployment runbook.

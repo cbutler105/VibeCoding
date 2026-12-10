@@ -117,7 +117,8 @@ for protected GitHub Environment configuration and human review.
    For guaranteed fixed egress/private SQL, cost and approve VNet/NAT/private
    endpoint and runner changes first. Never broaden SQL to all Azure/internet.
 8. As an approved SQL-admin-group member, install the maintained Microsoft
-   `SqlServer` PowerShell module, version **22.4.5.1** (MIT), for the
+   `SqlServer` PowerShell module, version **22.4.5.1**, under the
+   [Microsoft SQL Server PowerShell license terms](https://learn.microsoft.com/legal/sql/sql-server-powershell-license-terms), for the
    `postprovision` hook. `grant-sql-access.ps1` grants runtime **CONNECT only**,
    and the separate OIDC deployment principal `db_ddladmin`, `db_datareader` and
    `db_datawriter`, never SQL admin or `db_owner`. Future schema migrations must
@@ -199,3 +200,18 @@ Testcontainers needs Docker; Azure compilation and SQL generation need no Azure
 login. Post-deployment smoke, OIDC exchanges, actual SQL Entra permissions,
 regional quota/policy validation and restore drills require the approved live
 environment and remain separate acceptance evidence.
+
+### Verified offline evidence (2026-12-10)
+
+[CI run 48644719069](https://github.com/cbutler105/VibeCoding/actions/runs/48644719069)
+on implementation commit `2ca4b3c` passed build, Bicep lint/compilation, reviewed
+SQL comparison, non-root Docker image build/liveness, all five .NET tests
+(including applying reviewed SQL twice), one front-end test, lint/type/format
+checks, six deployment contracts and six Playwright cases. Backend coverage was
+96%, Domain 100% and web 100%, with unchanged 85%/100%/80% gates.
+Both CodeQL languages and dependency review also passed.
+
+Actionlint and official azd JSON-schema validation passed locally. This is
+**not** evidence of Azure deployment, live SQL Entra permissions, production
+environment approval or live post-deploy smoke. PR #6 remains draft and stacked
+on the still-unmerged PR #4.

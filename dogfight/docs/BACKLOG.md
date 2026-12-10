@@ -31,7 +31,7 @@
 
 **US-0.3 Infrastructure as code and deployment** (M, L)
 *As the product owner, I want environments created from code so that dev, test and prod are identical and reproducible.*
-- **Status:** offline implementation in progress; depends on human approval/merge of US-0.2 (#4). No cloud provisioning/deployment or cost approval. See [deployment runbook](DEPLOYMENT.md) and story #5. Live acceptance and human review remain required.
+- **Status:** offline implementation validated in draft PR #6 (story #5), stacked on US-0.2 (#4), which still requires human approval/merge. Build/tests/lint, infrastructure checks, CodeQL and dependency review pass. No cloud provisioning/deployment or cost approval. See [deployment runbook](DEPLOYMENT.md). Live acceptance and human review remain required; the story is not closed.
 - **Given** `azd up` **then** the following are created: Static Web App, Container Apps environment + app, Azure SQL serverless, Key Vault, ACS Email, App Insights and a user-assigned managed identity.
 - **Given** a merge to `main` **then** the app deploys to *test* automatically, and to *prod* after manual approval (GitHub Environment protection).
 - Tasks: [ ] `infra/main.bicep` + modules [ ] `azure.yaml` [ ] GitHub OIDC federated credential [ ] `deploy.yml` with environments [ ] EF migrations as a deployment step (idempotent script, reviewed) [ ] smoke test after deploy
