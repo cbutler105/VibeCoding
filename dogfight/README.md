@@ -43,13 +43,15 @@ CLI (`azd`), and GitHub CLI (`gh`), alongside a SQL Server 2022 Developer contai
    make db-check
    ```
 
-   Expected: zero build warnings/errors, three passing .NET smoke tests, one
+   Expected: zero build warnings/errors, passing .NET tests including reviewed
+   SQL migration idempotency against Testcontainers, one
    passing React smoke test, clean lint/format checks, six passing browser tests
    (desktop/iPhone/iPad, light/dark), and SQL returning `Ready = 1`.
 5. Run `make run`, open **Ports**, and click the browser icon for **5173**.
    You should see **Dogfight** and **Development environment ready. Game features
    are not implemented yet.** The empty API also listens on **5050**; `/` returns
-   **404**, intentionally. **Ctrl+C** stops the development servers.
+   **404**, intentionally; `/health` is anonymous process liveness.
+   **Ctrl+C** stops the development servers.
 
 `make setup` can be rerun to restore the committed dependency locks. Make is just
 a short command dispatcher; its targets invoke the same PowerShell script, so

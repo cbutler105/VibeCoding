@@ -77,8 +77,8 @@ jobs:
 
       - name: Run .NET tests with coverage
         run: |
-          dotnet-coverage collect "dotnet test tests/Dogfight.Domain.Tests/Dogfight.Domain.Tests.csproj --configuration Release --no-build --logger trx" -f cobertura -o artifacts/coverage/domain/coverage.cobertura.xml
-          dotnet-coverage collect "dotnet test tests/Dogfight.Api.Tests/Dogfight.Api.Tests.csproj --configuration Release --no-build --logger trx" -f cobertura -o artifacts/coverage/api/coverage.cobertura.xml
+          dotnet-coverage collect "dotnet test tests/Dogfight.Domain.Tests/Dogfight.Domain.Tests.csproj --configuration Release --no-build --logger trx" --settings tests/coverage.config.xml -f cobertura -o artifacts/coverage/domain/coverage.cobertura.xml
+          dotnet-coverage collect "dotnet test tests/Dogfight.Api.Tests/Dogfight.Api.Tests.csproj --configuration Release --no-build --logger trx" --settings tests/coverage.config.xml -f cobertura -o artifacts/coverage/api/coverage.cobertura.xml
           dotnet test tests/Dogfight.Architecture.Tests/Dogfight.Architecture.Tests.csproj --configuration Release --no-build --logger trx
 
       - name: Run front-end tests with coverage

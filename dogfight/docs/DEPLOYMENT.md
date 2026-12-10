@@ -148,6 +148,9 @@ test smoke and GitHub's manual production approval. Missing configuration fails
 the job, rather than silently skipping deployment or reporting success.
 The CI job also runs deployment contracts, Bicep compilation and reviewed SQL
 comparison; existing coverage/CodeQL/dependency review gates remain in place.
+Coverage collection includes all four production assemblies, not the tests or
+SourceLink-enabled Testcontainers/Docker client packages. No production source,
+generated migration or coverage threshold is excluded or lowered.
 
 For every schema change:
 
