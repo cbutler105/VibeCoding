@@ -2,8 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches:
-      - main
   push:
     branches:
       - main
@@ -42,6 +40,22 @@ jobs:
           dotnet restore Dogfight.sln --locked-mode
           npm ci
 
+      - name: Test deployment contracts
+        run: node --test tests/deployment/*.test.mjs
+
+      - name: Compile and lint Bicep without Azure login
+        run: |
+          az bicep install --version v0.49.2
+          az bicep build --file infra/main.bicep --outfile /tmp/dogfight-main.json
+          az bicep build --file infra/bootstrap/oidc.bicep --outfile /tmp/dogfight-oidc.json
+
+      - name: Verify reviewed idempotent migrations without a database
+        shell: pwsh
+        run: |
+          dotnet tool restore
+          if ($LASTEXITCODE -ne 0) { throw 'EF tool restore failed.' }
+          ./scripts/migrate.ps1 -VerifyOnly
+
       - name: Build solution and web app
         run: |
           dotnet build Dogfight.sln --configuration Release --no-restore
@@ -52,10 +66,19 @@ jobs:
           dotnet tool install --global dotnet-coverage
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
+      - name: Build and smoke the non-root API container without Azure
+        run: |
+          docker build --file src/Dogfight.Api/Dockerfile --tag dogfight-api:ci .
+          container="$(docker run --detach --rm --publish 127.0.0.1:8080:8080 dogfight-api:ci)"
+          trap 'docker logs "$container"; docker stop "$container" >/dev/null' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 2 \
+            --retry-max-time 60 --max-time 10 --output /tmp/dogfight-health.json http://127.0.0.1:8080/health
+          python -c 'import json; assert json.load(open("/tmp/dogfight-health.json")) == {"status": "Healthy"}'
+
       - name: Run .NET tests with coverage
         run: |
-          dotnet-coverage collect "dotnet test tests/Dogfight.Domain.Tests/Dogfight.Domain.Tests.csproj --configuration Release --no-build --logger trx" -f cobertura -o artifacts/coverage/domain/coverage.cobertura.xml
-          dotnet-coverage collect "dotnet test tests/Dogfight.Api.Tests/Dogfight.Api.Tests.csproj --configuration Release --no-build --logger trx" -f cobertura -o artifacts/coverage/api/coverage.cobertura.xml
+          dotnet-coverage collect "dotnet test tests/Dogfight.Domain.Tests/Dogfight.Domain.Tests.csproj --configuration Release --no-build --logger trx" --settings tests/coverage.config.xml -f cobertura -o artifacts/coverage/domain/coverage.cobertura.xml
+          dotnet-coverage collect "dotnet test tests/Dogfight.Api.Tests/Dogfight.Api.Tests.csproj --configuration Release --no-build --logger trx" --settings tests/coverage.config.xml -f cobertura -o artifacts/coverage/api/coverage.cobertura.xml
           dotnet test tests/Dogfight.Architecture.Tests/Dogfight.Architecture.Tests.csproj --configuration Release --no-build --logger trx
 
       - name: Run front-end tests with coverage

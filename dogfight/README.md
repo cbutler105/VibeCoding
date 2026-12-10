@@ -8,7 +8,16 @@ This kit holds the **requirements, design, plan and Copilot setup**. GitHub Copi
 
 The solution now contains the four empty .NET layers, three .NET test projects,
 and an empty React application. There are no game features, authentication,
-database schema, migrations, or Azure resources yet.
+business database schema or live Azure resources yet. US-0.3 adds deployment
+preparation and an empty EF migration baseline, not game features.
+
+## Infrastructure and deployment (US-0.3)
+
+See [the deployment runbook](docs/DEPLOYMENT.md) for Bicep/azd, cost drivers,
+approval gates, environment-scoped OIDC, SQL permissions and reviewed migrations.
+No Azure provisioning or deployment is authorized until the owner approves the
+actual cost estimate and deployment plan. Test deployment follows successful
+main CI; production additionally requires protected-environment human approval.
 
 A **Dev Container** is a Docker-based development machine opened inside VS Code;
 it supplies the tools without replacing your Windows installations. This one
@@ -34,13 +43,15 @@ CLI (`azd`), and GitHub CLI (`gh`), alongside a SQL Server 2022 Developer contai
    make db-check
    ```
 
-   Expected: zero build warnings/errors, three passing .NET smoke tests, one
+   Expected: zero build warnings/errors, passing .NET tests including reviewed
+   SQL migration idempotency against Testcontainers, one
    passing React smoke test, clean lint/format checks, six passing browser tests
    (desktop/iPhone/iPad, light/dark), and SQL returning `Ready = 1`.
 5. Run `make run`, open **Ports**, and click the browser icon for **5173**.
    You should see **Dogfight** and **Development environment ready. Game features
    are not implemented yet.** The empty API also listens on **5050**; `/` returns
-   **404**, intentionally. **Ctrl+C** stops the development servers.
+   **404**, intentionally; `/health` is anonymous process liveness.
+   **Ctrl+C** stops the development servers.
 
 `make setup` can be rerun to restore the committed dependency locks. Make is just
 a short command dispatcher; its targets invoke the same PowerShell script, so
