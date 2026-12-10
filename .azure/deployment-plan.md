@@ -48,13 +48,16 @@ OpenTelemetry instrumentation or future business schema is implemented here.
 
 ## Validation checklist
 
-- [x] Local Node deployment acceptance tests: five pass after implementation.
+- [x] Local Node deployment acceptance tests: six pass after implementation,
+  including a red/green regression for the documented GitHub Environment shape.
 - [x] Bicep 0.49.2 compiles main and OIDC bootstrap with no diagnostics.
 - [x] PowerShell deployment scripts parse; `git diff --check` passes.
+- [x] Actionlint 1.7.12 validates all changed workflows.
+- [x] Official azd JSON schema validates `dogfight/azure.yaml` locally.
 - [x] Read-only GitHub offline generator builds API and creates EF migration,
   idempotent SQL and package locks without Azure login or database access.
 - [ ] Full CI build, application tests, SQL integration, lint and security checks.
-- [ ] azd schema and package validation.
+- [ ] azd package validation (schema validation above is complete).
 - [ ] Azure context/environment setup, role verification against real identities,
   SKU availability, quotas and Azure Policy checks.
 - [ ] Approved provision preview / what-if, Docker image build and live deployment.

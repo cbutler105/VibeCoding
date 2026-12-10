@@ -82,8 +82,11 @@ for protected GitHub Environment configuration and human review.
 4. Configure GitHub Environments `test` and `prod` to allow **protected branches
    only** (main is protected). `prod` must require human reviewers, prevent
    self-review, and disable administrator bypass. Leave test ungated for automatic
-   deployment. The workflow verifies these settings before Azure login; YAML alone
-   cannot create required reviewers. If the repository plan cannot enforce these
+   deployment. Before Azure login the workflow verifies protected branches,
+   required reviewers and prevent-self-review using the documented REST response.
+   Administrator-bypass configuration is a separate manual verification (the
+   documented response does not expose it); record its verification with approval.
+   YAML alone cannot create required reviewers. If the repository plan cannot enforce these
    protections, production deployment must remain disabled.
 5. Set these **environment variables** (not credential secrets) in GitHub:
 

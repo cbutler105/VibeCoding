@@ -71,6 +71,29 @@ test('US-0.3: unapproved deployment fails closed', async () => {
   }, 'abc'));
 });
 
+test('US-0.3: environment guard validates the documented GitHub API response shape', async () => {
+  const { assertEnvironmentProtection } = await import('../../scripts/check-environments.mjs');
+  const environment = {
+    deployment_branch_policy: { protected_branches: true, custom_branch_policies: false },
+    protection_rules: [{
+      type: 'required_reviewers',
+      prevent_self_review: true,
+      reviewers: [{ type: 'Team', reviewer: { id: 1 } }],
+    }],
+  };
+  assert.doesNotThrow(() => assertEnvironmentProtection('prod', environment));
+  assert.throws(() => assertEnvironmentProtection('prod', {
+    ...environment, protection_rules: [],
+  }), /reviewers/i);
+  assert.throws(() => assertEnvironmentProtection('test', {
+    ...environment, deployment_branch_policy: null,
+  }), /protected branches/i);
+  assert.throws(() => assertEnvironmentProtection('prod', {
+    ...environment,
+    protection_rules: [{ ...environment.protection_rules[0], prevent_self_review: false }],
+  }), /self-review/i);
+});
+
 test('US-0.3: migrations compare reviewed SQL and fail on native command errors', () => {
   const migration = read('scripts/migrate.ps1');
   assert.match(migration, /--idempotent/);
