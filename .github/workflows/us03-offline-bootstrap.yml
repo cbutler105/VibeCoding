@@ -23,9 +23,12 @@ jobs:
           dotnet restore Dogfight.sln --force-evaluate
           dotnet tool restore
           dotnet ef migrations add DeploymentBaseline --project src/Dogfight.Infrastructure --startup-project src/Dogfight.Api
+          dotnet format Dogfight.sln --no-restore
+          dotnet build src/Dogfight.Api --no-restore
           mkdir -p infra/migrations
           dotnet ef migrations script --idempotent --project src/Dogfight.Infrastructure --startup-project src/Dogfight.Api --output infra/migrations/database.sql
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
         with:
           name: us03-generated-inputs
           path: |
