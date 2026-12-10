@@ -113,13 +113,14 @@ resource emailDomain 'Microsoft.Communication/emailServices/domains@2023-03-31' 
   properties: { domainManagement: 'AzureManaged' }
 }
 
-resource communication 'Microsoft.Communication/communicationServices@2023-03-31' = {
+resource communication 'Microsoft.Communication/communicationServices@2025-09-01' = {
   name: 'acs-${prefix}'
   location: 'global'
   tags: tags
   properties: {
     dataLocation: communicationDataLocation
     linkedDomains: [emailDomain.id]
+    disableLocalAuth: true
   }
 }
 
@@ -285,7 +286,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'KeyVault__Uri', value: vault.properties.vaultUri }
             { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: insights.properties.ConnectionString }
             { name: 'APPLICATIONINSIGHTS_AUTHENTICATION_STRING', value: 'Authorization=AAD;ClientId=${identity.properties.clientId}' }
-            { name: 'Email__Endpoint', value: communication.properties.hostName }
+            { name: 'Email__Endpoint', value: 'https://${communication.properties.hostName}' }
           ]
           probes: [
             { type: 'Startup', tcpSocket: { port: 8080 }, periodSeconds: 5, failureThreshold: 30 }

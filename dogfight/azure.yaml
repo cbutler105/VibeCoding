@@ -20,11 +20,15 @@ services:
     dist: dist
 hooks:
   preprovision:
-    shell: sh
-    run: node scripts/deployment-gate.mjs
+    shell: pwsh
+    run: |
+      node scripts/deployment-gate.mjs
+      if ($LASTEXITCODE -ne 0) { throw 'Provisioning is not approved.' }
   predeploy:
-    shell: sh
-    run: node scripts/deployment-gate.mjs
+    shell: pwsh
+    run: |
+      node scripts/deployment-gate.mjs
+      if ($LASTEXITCODE -ne 0) { throw 'Deployment is not approved.' }
   postprovision:
     shell: pwsh
     run: ./scripts/grant-sql-access.ps1

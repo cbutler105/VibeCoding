@@ -77,6 +77,6 @@ try {
     Invoke-Checked (Join-Path $PWD 'artifacts/efbundle') @('--connection', $env:ConnectionStrings__Dogfight)
 }
 finally {
-    Remove-Item Env:\ConnectionStrings__Dogfight -ErrorAction SilentlyContinue
+    $env:ConnectionStrings__Dogfight = $null
     Remove-RunnerFirewall $values
 }

@@ -8,6 +8,7 @@
     "communicationDataLocation": { "value": "${COMMUNICATION_DATA_LOCATION}" },
     "sqlAdminGroupId": { "value": "${SQL_ADMIN_GROUP_ID}" },
     "sqlAdminGroupName": { "value": "${SQL_ADMIN_GROUP_NAME}" },
-    "sqlAllowedIps": { "value": "${SQL_ALLOWED_IPS=[]}" }
+    "sqlAllowedIps": { "value": "${SQL_ALLOWED_IPS=[]}" },
+    "apiImage": { "value": "${SERVICE_API_IMAGE_NAME=mcr.microsoft.com/dotnet/samples:aspnetapp}" }
   }
 }

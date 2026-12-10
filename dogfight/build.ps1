@@ -47,6 +47,7 @@ switch ($Task) {
         Invoke-Checked 'npm' @('run', 'build', '--workspace', 'src/web')
     }
     'test' {
+        Invoke-Checked 'node' @('--test', 'tests/deployment/deployment.test.mjs')
         Invoke-Checked 'dotnet' @('test', 'Dogfight.sln', '--no-restore', '--verbosity', 'minimal')
         Invoke-Checked 'npm' @('run', 'test', '--workspace', 'src/web')
     }

@@ -1,11 +1,12 @@
 # US-0.3 deployment plan
 
-Status: Planning; offline implementation authorized, provisioning and deployment NOT approved.
+Status: Ready for Validation (offline scope only). Provisioning and deployment NOT approved.
 
 ## Safety and dependencies
 
 - Isolation verified with `git worktree list --porcelain`: this worktree is on
-  `agents/us-03-infrastructure-deployment`, distinct from the shared checkout.
+  its own branch, distinct from the shared checkout. The current story branch is
+  `feat/us-0.3-infrastructure-deployment`.
 - US-0.2 / PR #4 is green but requires human approval. Do not merge it or alter
   protection. Prepare US-0.3 as a stacked draft; do not advance to other stories.
 - No Azure resource creation, deployment, paid validation or migration execution.
@@ -17,13 +18,64 @@ Key Vault, ACS Email, Application Insights and user-assigned managed identity.
 GitHub environment-scoped OIDC, test after successful main CI, approved production,
 reviewed idempotent migrations, smoke tests and offline contract validation.
 
-## Pending analysis
+## Implementation plan and decisions
 
-- Read architecture, security and deployment conventions.
-- Write and run acceptance tests before implementation.
-- Review service pricing drivers; no subscription, region or cost is assumed.
-- Document bootstrap, cost approval, environment protection and SQL permissions.
-- Validate locally, commit with required trailer and open a draft story PR if feasible.
+- [x] Read architecture, security and deployment conventions; use azd + Bicep.
+- [x] Run five failing deployment acceptance tests before implementation.
+- [x] Prepare shared per-environment infrastructure modules, no live resources.
+- [x] Prepare environment-specific OIDC bootstrap; runtime and deploy identities
+  are separate. No Owner role for CI, no SQL credentials, no SQL auth fallback.
+- [x] Prepare CI-success-triggered test deployment and production approval.
+  Both reusable workflow and caller verify the trusted main push SHA.
+- [x] Prepare reviewed idempotent EF baseline, SQL comparison, migration bundle,
+  isolated SQL test and bounded web/API liveness smoke.
+- [x] Review cost drivers with official Microsoft pricing sources; see
+  [deployment runbook](../dogfight/docs/DEPLOYMENT.md). No monetary figure is
+  supplied without an actual subscription/offer, region, currency and usage.
+- [ ] Complete CI, security checks and human review.
+- [ ] Complete all live acceptance after explicit cost/plan approval.
+
+The proposed resources are SWA Free, Container Apps Consumption (0-2 replicas,
+0.25 vCPU/0.5 GiB), ACR Basic, SQL GP serverless (0.5-1 vCore, 60-minute pause,
+32 GiB max), Key Vault Standard, ACS Email, Application Insights/Log Analytics
+(30-day logs, 1 GiB/day workspace guardrail), and user-assigned managed identity.
+SQL has seven-day PITR and four-week weekly backup retention. Actual charges and
+regional availability remain unverified. SWA Free production suitability and
+the public SQL individual-IP allow-list network plan require explicit review.
+
+No Entra External ID, game features, email sends, production warm-up schedule,
+OpenTelemetry instrumentation or future business schema is implemented here.
+
+## Validation checklist
+
+- [x] Local Node deployment acceptance tests: five pass after implementation.
+- [x] Bicep 0.49.2 compiles main and OIDC bootstrap with no diagnostics.
+- [x] PowerShell deployment scripts parse; `git diff --check` passes.
+- [x] Read-only GitHub offline generator builds API and creates EF migration,
+  idempotent SQL and package locks without Azure login or database access.
+- [ ] Full CI build, application tests, SQL integration, lint and security checks.
+- [ ] azd schema and package validation.
+- [ ] Azure context/environment setup, role verification against real identities,
+  SKU availability, quotas and Azure Policy checks.
+- [ ] Approved provision preview / what-if, Docker image build and live deployment.
+- [ ] SQL Entra permissions, runtime SQL network access, smoke and restore proof.
+
+`azure-validate` has been loaded. Its full validated status is NOT claimed:
+authentication, provision preview and live checks are intentionally deferred.
+The deployment runbook contains the required operator sequence.
+
+## Local sandbox constraints
+
+- Docker cannot read `C:\Users\crbutl\.docker\config.json` (sandbox denial) and
+  has no reachable daemon.
+- npm installation is denied at the worktree's `dogfight\node_modules\@vitest`.
+- A checksum-verified temporary .NET 10 SDK is available, but local restore
+  fails and SDK workload discovery reports denied Visual Studio COM access.
+- Branch rename changed the branch successfully but could not update
+  `C:\Source\VibeCoding\.git\config` under sandbox policy. No configuration
+  write was retried. Pushes use `git push origin HEAD` without upstream writes.
+- No shared-checkout files or unrelated untracked settings are edited. A
+  temporary read-only GitHub generation workflow was removed after generation.
 
 ## Deployment approval gate
 
