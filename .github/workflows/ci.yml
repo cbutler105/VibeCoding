@@ -42,6 +42,22 @@ jobs:
           dotnet restore Dogfight.sln --locked-mode
           npm ci
 
+      - name: Test deployment contracts
+        run: node --test tests/deployment/*.test.mjs
+
+      - name: Compile and lint Bicep without Azure login
+        run: |
+          az bicep install --version v0.49.2
+          az bicep build --file infra/main.bicep --outfile /tmp/dogfight-main.json
+          az bicep build --file infra/bootstrap/oidc.bicep --outfile /tmp/dogfight-oidc.json
+
+      - name: Verify reviewed idempotent migrations without a database
+        shell: pwsh
+        run: |
+          dotnet tool restore
+          if ($LASTEXITCODE -ne 0) { throw 'EF tool restore failed.' }
+          ./scripts/migrate.ps1 -VerifyOnly
+
       - name: Build solution and web app
         run: |
           dotnet build Dogfight.sln --configuration Release --no-restore

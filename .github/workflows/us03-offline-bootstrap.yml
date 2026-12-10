@@ -1,0 +1,36 @@
+name: US-0.3 offline build bootstrap
+on:
+  push:
+    branches: [feat/us-0.3-infrastructure-deployment]
+    paths: [.github/workflows/us03-offline-bootstrap.yml]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dogfight
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: dogfight/global.json
+      - name: Generate dependency locks and empty EF baseline without database access
+        run: |
+          dotnet restore Dogfight.sln --force-evaluate
+          dotnet tool restore
+          dotnet ef migrations add DeploymentBaseline --project src/Dogfight.Infrastructure --startup-project src/Dogfight.Api
+          mkdir -p infra/migrations
+          dotnet ef migrations script --idempotent --project src/Dogfight.Infrastructure --startup-project src/Dogfight.Api --output infra/migrations/database.sql
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: us03-generated-inputs
+          path: |
+            dogfight/src/**/packages.lock.json
+            dogfight/tests/**/packages.lock.json
+            dogfight/src/Dogfight.Infrastructure/Migrations/**
+            dogfight/infra/migrations/database.sql
+          if-no-files-found: error

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: dogfight
+requiredVersions:
+  azd: ">= 1.40.2"
+infra:
+  provider: bicep
+  path: infra
+services:
+  api:
+    project: src/Dogfight.Api
+    language: dotnet
+    host: containerapp
+    docker:
+      path: Dockerfile
+      context: ../..
+  web:
+    project: src/web
+    language: js
+    host: staticwebapp
+    dist: dist
+hooks:
+  preprovision:
+    shell: sh
+    run: node scripts/deployment-gate.mjs
+  predeploy:
+    shell: sh
+    run: node scripts/deployment-gate.mjs
+  postprovision:
+    shell: pwsh
+    run: ./scripts/grant-sql-access.ps1
