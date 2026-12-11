@@ -1,0 +1,140 @@
+name: Deploy Dogfight
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dogfight-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dogfight
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: dogfight/global.json
+      - name: Install Node 22
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dogfight/package-lock.json
+      - name: Validate Bicep
+        run: bicep build infra/main.bicep --stdout > /dev/null
+      - name: Restore and test API
+        run: |
+          dotnet restore Dogfight.sln --locked-mode
+          dotnet test Dogfight.sln --no-restore --verbosity minimal
+      - name: Test and build web app
+        run: |
+          npm ci
+          npm run test --workspace src/web
+          npm run build --workspace src/web
+          npm run lint --workspace src/web
+
+  deploy-test:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_DEPLOYMENT_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    environment: test
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: dogfight
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install azd
+        uses: Azure/setup-azd@ae0f8b5482eeac61e940f447327d84c73beb8b1e # v2.1.0
+        with:
+          version: 1.18.0
+      - name: Install Node 22
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dogfight/package-lock.json
+      - name: Install web dependencies
+        run: npm ci
+      - name: Sign in with GitHub OIDC
+        uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Select test azd environment
+        run: |
+          azd env new test --no-prompt
+          azd env set AZURE_LOCATION "${{ vars.AZURE_LOCATION }}"
+          azd env set AZURE_SUBSCRIPTION_ID "${{ vars.AZURE_SUBSCRIPTION_ID }}"
+          azd env set AZURE_TENANT_ID "${{ vars.AZURE_TENANT_ID }}"
+          azd env set AZURE_RESOURCE_GROUP "${{ vars.AZURE_RESOURCE_GROUP }}"
+          azd env refresh --no-prompt
+      - name: Deploy test application
+        run: azd deploy --no-prompt
+      - name: Smoke test deployed API
+        run: |
+          api_url="$(azd env get-value API_URL)"
+          curl --fail --show-error --silent --retry 10 --retry-connrefused --retry-delay 6 "${api_url}/healthz"
+
+  deploy-production:
+    needs: [validate, deploy-test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_DEPLOYMENT_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: dogfight
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install azd
+        uses: Azure/setup-azd@ae0f8b5482eeac61e940f447327d84c73beb8b1e # v2.1.0
+        with:
+          version: 1.18.0
+      - name: Install Node 22
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dogfight/package-lock.json
+      - name: Install web dependencies
+        run: npm ci
+      - name: Sign in with GitHub OIDC
+        uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Select production azd environment
+        run: |
+          azd env new production --no-prompt
+          azd env set AZURE_LOCATION "${{ vars.AZURE_LOCATION }}"
+          azd env set AZURE_SUBSCRIPTION_ID "${{ vars.AZURE_SUBSCRIPTION_ID }}"
+          azd env set AZURE_TENANT_ID "${{ vars.AZURE_TENANT_ID }}"
+          azd env set AZURE_RESOURCE_GROUP "${{ vars.AZURE_RESOURCE_GROUP }}"
+          azd env refresh --no-prompt
+      - name: Deploy production application
+        run: azd deploy --no-prompt
+      - name: Smoke test deployed API
+        run: |
+          api_url="$(azd env get-value API_URL)"
+          curl --fail --show-error --silent --retry 10 --retry-connrefused --retry-delay 6 "${api_url}/healthz"
