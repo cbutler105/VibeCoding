@@ -56,6 +56,11 @@ jobs:
           dotnet-coverage collect "dotnet test tests/Dogfight.Api.Tests/Dogfight.Api.Tests.csproj --configuration Release --no-build --logger trx" --settings tests/Dogfight.Api.Tests/coverage.settings.xml -f cobertura -o artifacts/coverage/api/coverage.cobertura.xml
           dotnet test tests/Dogfight.Architecture.Tests/Dogfight.Architecture.Tests.csproj --configuration Release --no-build --logger trx
 
+      - name: Validate reference rules and course data
+        run: |
+          python3 -B -m unittest discover -s docs/reference -p test_dogfight_rules.py
+          PYTHONPATH=docs/reference python3 -B -c "from dogfight_rules import load_course, validate_course; validate_course(load_course())"
+
       - name: Run front-end tests with coverage
         run: npm run test --workspace src/web -- --coverage
 
