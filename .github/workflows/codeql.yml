@@ -81,7 +81,8 @@ jobs:
           fi
           for report in "${reports[@]}"; do
             jq -e '
-              [.runs[] | .tool.driver.rules as $rules | .results[]? | .ruleId as $id |
+              [.runs[] | [(.tool.driver.rules // [])[], (.tool.extensions[]?.rules // [])[]] as $rules |
+               .results[]? | .ruleId as $id |
                $rules[] | select(.id == $id) | .properties."security-severity" // "0" |
                tonumber | select(. >= 7)] | length == 0
             ' "$report" || { echo "High or critical CodeQL findings in $report"; exit 1; }
