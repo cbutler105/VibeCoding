@@ -9,9 +9,6 @@ permissions:
 jobs:
   copilot-setup-steps:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: dogfight
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -26,6 +23,10 @@ jobs:
           cache: npm
           cache-dependency-path: dogfight/package-lock.json
       - name: Restore development dependencies
-        run: make setup
+        run: |
+          cd dogfight
+          make setup
       - name: Install browser test dependencies
-        run: npx playwright install --with-deps chromium webkit
+        run: |
+          cd dogfight
+          npx playwright install --with-deps chromium webkit
