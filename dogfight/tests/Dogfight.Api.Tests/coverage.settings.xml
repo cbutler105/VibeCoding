@@ -3,7 +3,7 @@
   <CodeCoverage>
     <ModulePaths>
       <Include>
-        <ModulePath>(^|[/\\])Dogfight\.(Api|Application|Infrastructure)\.dll$</ModulePath>
+        <ModulePath>.*[/\\]Dogfight\.(Api|Application|Infrastructure)\.dll$</ModulePath>
       </Include>
     </ModulePaths>
   </CodeCoverage>
