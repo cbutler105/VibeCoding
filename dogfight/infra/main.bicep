@@ -23,6 +23,9 @@ param sqlAdminDisplayName string
 @description('Enable the broad Azure-services SQL firewall exception only after security review.')
 param allowAzureServicesFirewall bool = false
 
+@description('Enable the public Key Vault endpoint only after network security review.')
+param allowPublicKeyVaultNetworkAccess bool = false
+
 @description('Initial container image; azd replaces this during deployment.')
 param apiImage string = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
 
@@ -114,7 +117,7 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' = {
     enablePurgeProtection: true
     enableSoftDelete: true
     softDeleteRetentionInDays: 7
-    publicNetworkAccess: allowAzureServicesFirewall ? 'Enabled' : 'Disabled'
+    publicNetworkAccess: allowPublicKeyVaultNetworkAccess ? 'Enabled' : 'Disabled'
   }
   tags: {
     application: 'dogfight'
@@ -144,7 +147,7 @@ resource sqlServer 'Microsoft.Sql/servers@2023-08-01' = {
       tenantId: subscription().tenantId
       azureADOnlyAuthentication: true
     }
-    publicNetworkAccess: 'Enabled'
+    publicNetworkAccess: allowAzureServicesFirewall ? 'Enabled' : 'Disabled'
     minimalTlsVersion: '1.2'
   }
   tags: {

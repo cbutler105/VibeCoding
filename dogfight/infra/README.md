@@ -42,16 +42,18 @@ and approve costs for the selected region and usage before enabling deployment.
 
 The app and deploy identities are intentionally distinct. SQL uses Entra-only
 authentication, and Container Apps uses its managed identity for ACR pulls,
-Key Vault access, and SQL connection authentication. SQL public network access
-is disabled by default. This repository does not yet provision private
-connectivity; before enabling database access, approve a private-network design
-or explicitly set `allowAzureServicesFirewall` to `true` after reviewing the
-broad Azure-wide firewall exception. Entra authentication remains mandatory.
+Key Vault access, and SQL connection authentication. SQL and Key Vault public
+network access are disabled by default. This repository does not yet provision
+private connectivity; before enabling either service, approve a private
+network design or explicitly enable its separate public-access parameter.
+Entra authentication remains mandatory for SQL.
 
 ## Database migrations
 
 The current application scaffold has no EF Core `DbContext` or migrations, so
-there is no migration SQL to apply yet. When a schema is introduced, generate an
-EF idempotent migration script, check it into the deployment change, and have
-it reviewed before adding its execution to the gated deployment. Do not use
-startup-time `Database.Migrate()` or an unreviewed live migration.
+there is no database principal or migration SQL to apply yet. When a schema is
+introduced, provision the app identity as a least-privilege contained SQL user,
+generate an EF idempotent migration script, check it into the deployment
+change, and have it reviewed before adding its execution to the gated
+deployment. Do not use startup-time `Database.Migrate()` or an unreviewed live
+migration.
