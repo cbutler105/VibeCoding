@@ -208,7 +208,7 @@ resource database 'Microsoft.Sql/servers/databases@2023-08-01' = {
   }
   properties: {
     minCapacity: json('0.5')
-    autoPauseDelay: 60
+    autoPauseDelay: -1
     maxSizeBytes: 34359738368
     requestedBackupStorageRedundancy: 'Local'
   }

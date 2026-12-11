@@ -31,4 +31,7 @@ hooks:
       if ($LASTEXITCODE -ne 0) { throw 'Deployment is not approved.' }
   postprovision:
     shell: pwsh
-    run: ./scripts/grant-sql-access.ps1
+    run: |
+      node scripts/reconcile-sql-firewall.mjs
+      if ($LASTEXITCODE -ne 0) { throw 'SQL firewall reconciliation failed.' }
+      ./scripts/grant-sql-access.ps1

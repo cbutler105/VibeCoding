@@ -214,7 +214,7 @@
 ## Epic E12: Security, audit, operations and go-live
 **US-12.1 Audit log** (M, M) · NFR-10 — middleware / EF interceptor writing `AuditEvent`; admin audit viewer filtered by game.
 **US-12.2 Security hardening** (M, M) — all tasks in [SECURITY_PLAN.md §5](SECURITY_PLAN.md#5-security-tasks-backlog).
-**US-12.3 Observability** (M, S) — OpenTelemetry, dashboards, alerts (5xx rate, p95 latency, email failures, DB auto-pause wake time).
+**US-12.3 Observability** (M, S) — OpenTelemetry, dashboards, alerts (5xx rate, p95 latency, email failures, DB performance).
 **US-12.4 Performance and load test** (M, S) — k6 script: 120 virtual users for 30 minutes on a production-like environment; NFR-04 thresholds.
 **US-12.5 Backup and restore drill** (M, S) — restore point-in-time to a new database and verify the row counts.
 **US-12.6 User acceptance test (UAT) and pilot** (M, M) — run one real Saturday game in parallel with paper; compare results 100%.

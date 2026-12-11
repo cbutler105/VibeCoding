@@ -48,6 +48,7 @@ jobs:
           az bicep install --version v0.49.2
           az bicep build --file infra/main.bicep --outfile /tmp/dogfight-main.json
           az bicep build --file infra/bootstrap/oidc.bicep --outfile /tmp/dogfight-oidc.json
+          az bicep build --file infra/bootstrap/deployment-reader.bicep --outfile /tmp/dogfight-deployment-reader.json
 
       - name: Verify reviewed idempotent migrations without a database
         shell: pwsh

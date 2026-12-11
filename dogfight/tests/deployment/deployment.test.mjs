@@ -24,7 +24,8 @@ test('US-0.3: provisioning includes the required services and passwordless SQL',
   }
   assert.match(resources, /azureADOnlyAuthentication: true/);
   assert.doesNotMatch(resources, /administratorLogin|AllowAzureServices|startIpAddress: '0\.0\.0\.0'/);
-  assert.match(resources, /autoPauseDelay: 60/);
+  assert.match(resources, /autoPauseDelay: -1/);
+  assert.match(resources, /weeklyRetention: 'P4W'/);
   assert.match(resources, /minReplicas: 0/);
   assert.match(resources, /enableRbacAuthorization: true/);
   assert.match(resources, /allowInsecure: false/);
@@ -44,6 +45,8 @@ test('US-0.3: deployment trusts only successful main push CI and protects prod',
   assert.match(workflow, /needs: test/);
   assert.match(workflow, /environment: prod/);
   assert.match(workflow, /id-token: write/);
+  assert.equal((workflow.match(/actions: read/g) ?? []).length, 2);
+  assert.match(reusable, /actions: read/);
   assert.doesNotMatch(workflow, /pull_request_target|secrets\.AZURE_CREDENTIALS|azd (up|provision)/);
   for (const [, ref] of reusable.matchAll(/uses: ([^\s#]+)/g)) {
     assert.match(ref, /@[a-f0-9]{40}$/, `Unpinned action: ${ref}`);
@@ -51,6 +54,37 @@ test('US-0.3: deployment trusts only successful main push CI and protects prod',
   const oidc = read('infra/bootstrap/oidc.bicep');
   assert.match(oidc, /repo:\$\{repository\}:environment:\$\{environmentName\}/);
   assert.match(oidc, /api:\/\/AzureADTokenExchange/);
+  const reader = read('infra/bootstrap/deployment-reader.bicep');
+  assert.match(reader, /targetScope = 'subscription'/);
+  assert.match(reader, /actions: \['Microsoft\.Resources\/deployments\/read'\]/);
+  assert.match(reader, /principalId: principalId/);
+});
+
+test('US-0.3: provisioning removes obsolete approved firewall rules only', async () => {
+  const { reconcileSqlFirewall } = await import('../../scripts/reconcile-sql-firewall.mjs');
+  const rule = (name, ip) => ({ name, startIpAddress: ip, endIpAddress: ip });
+  const rules = [
+    rule('approved-0', '192.0.2.1'),
+    rule('approved-1', '192.0.2.2'),
+    rule('gh-runner', '192.0.2.3'),
+  ];
+  const deleted = [];
+  const run = (_command, args) => {
+    if (args[3] === 'list') return JSON.stringify(rules);
+    deleted.push(args[args.indexOf('--name') + 1]);
+  };
+  const options = { resourceGroup: 'rg-test', server: 'sql-test', run };
+  reconcileSqlFirewall({ ...options, allowedIps: ['192.0.2.1'] });
+  assert.deepEqual(deleted, ['approved-1']);
+  deleted.length = 0;
+  reconcileSqlFirewall({ ...options, allowedIps: [] });
+  assert.deepEqual(deleted, ['approved-0', 'approved-1']);
+  assert.throws(() => reconcileSqlFirewall({ ...options, allowedIps: ['0.0.0.0'] }), /IPv4/);
+  deleted.length = 0;
+  assert.throws(() => reconcileSqlFirewall({ ...options, allowedIps: ['192.0.2.4'] }), /does not match/);
+  assert.deepEqual(deleted, ['approved-0', 'approved-1']);
+  assert.throws(() => reconcileSqlFirewall({ ...options, allowedIps: [], run: () => { throw new Error('Azure error'); } }), /Azure error/);
+  assert.match(read('azure.yaml'), /node scripts\/reconcile-sql-firewall\.mjs/);
 });
 
 test('US-0.3: unapproved deployment fails closed', async () => {

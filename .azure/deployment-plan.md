@@ -37,12 +37,15 @@ reviewed idempotent migrations, smoke tests and offline contract validation.
 - [ ] Complete all live acceptance after explicit cost/plan approval.
 
 The proposed resources are SWA Free, Container Apps Consumption (0-2 replicas,
-0.25 vCPU/0.5 GiB), ACR Basic, SQL GP serverless (0.5-1 vCore, 60-minute pause,
+0.25 vCPU/0.5 GiB), ACR Basic, SQL GP serverless (0.5-1 vCore, auto-pause disabled,
 32 GiB max), Key Vault Standard, ACS Email, Application Insights/Log Analytics
 (30-day logs, 1 GiB/day workspace guardrail), and user-assigned managed identity.
 SQL has seven-day PITR and four-week weekly backup retention. Actual charges and
 regional availability remain unverified. SWA Free production suitability and
 the public SQL individual-IP allow-list network plan require explicit review.
+Weekly LTR prevents serverless auto-pause, so the owner must approve a revised
+estimate including continuous SQL compute (at least 0.5 vCore per environment)
+and backup storage before provisioning; no idle-compute savings are assumed.
 
 No Entra External ID, game features, email sends, production warm-up schedule,
 OpenTelemetry instrumentation or future business schema is implemented here.

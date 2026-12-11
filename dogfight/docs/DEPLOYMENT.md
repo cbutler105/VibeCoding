@@ -29,8 +29,8 @@ retention and expected usage are selected. **Nothing has been provisioned.**
 |---|---|
 | [Static Web Apps](https://azure.microsoft.com/pricing/details/app-service/static/) Free | Confirm Free tier limits and lack of production SLA are acceptable; a Standard upgrade requires a new plan/estimate. PR previews disabled in this foundation. |
 | [Container Apps](https://azure.microsoft.com/pricing/details/container-apps/) Consumption | API 0.25 vCPU / 0.5 GiB, 0-2 replicas; active/idle compute, request count and egress. Free grants are subscription-wide, not guaranteed savings for each environment. |
-| [Azure SQL](https://azure.microsoft.com/pricing/details/azure-sql-database/single/) GP_S_Gen5 | 0.5-1 vCore, 60-minute auto-pause, 32 GiB maximum; active compute, allocated storage and backup/LTR storage continue independently. Connections/monitoring can prevent pause. Seven-day PITR and four-week weekly backups. |
-| [Container Registry](https://azure.microsoft.com/pricing/details/container-registry/) Basic | Registry is necessary for API images and has a recurring charge even when API and SQL are idle; image storage/build/network charges may apply. |
+| [Azure SQL](https://azure.microsoft.com/pricing/details/azure-sql-database/single/) GP_S_Gen5 | 0.5-1 vCore, auto-pause disabled, 32 GiB maximum; compute is billed continuously, including at least the 0.5 vCore minimum while idle, plus allocated storage and backup/LTR storage. Seven-day PITR and four-week weekly backups. Weekly LTR is incompatible with serverless auto-pause. |
+| [Container Registry](https://azure.microsoft.com/pricing/details/container-registry/) Basic | Registry is necessary for API images and has a recurring charge even when the API is idle; image storage/build/network charges may apply. |
 | [Key Vault](https://azure.microsoft.com/pricing/details/key-vault/) Standard | Operations, retention and any future keys/certificates. Empty at bootstrap; managed identity, RBAC and purge protection enabled. |
 | [ACS Email](https://azure.microsoft.com/pricing/details/communication-services/) | Sends, data volume, geography and quota. Azure-managed sender domain initially; no test email is sent by smoke tests. Custom-domain DNS verification is a later operator decision. |
 | [Azure Monitor](https://azure.microsoft.com/pricing/details/monitor/) | Application Insights and Log Analytics ingestion, 30-day log retention, queries/export. Workspace daily cap 1 GiB is a guardrail, **not** a spending cap. Avoid PII/request bodies. |
@@ -72,13 +72,21 @@ for protected GitHub Environment configuration and human review.
 2. Obtain an Entra **group** for SQL administration. The runtime identity must
    never be the SQL administrator. The provisioning operator needs subscription
    resource-group deployment rights and narrowly scoped role-definition/
-   assignment rights for the target group; do not grant them to the CI identity.
+   assignment rights for the target group and subscription-scoped role-definition
+   and assignment rights for the reader bootstrap below; do not grant those
+   administrative rights to the CI identity.
 3. Create the approved `rg-<azd-environment-name>` resource group, then deploy
    `infra/bootstrap/oidc.bicep` into it with the exact repository and `test` or
    `prod` environment name. This is a separate, human-run bootstrap; it creates
    an environment-scoped deployment UAMI with Contributor and AcrPush **only in
    that resource group**, no Owner/User Access Administrator and no Graph rights.
-   Repeat with a different identity/group for the other environment.
+   Then deploy `infra/bootstrap/deployment-reader.bicep` at subscription scope
+   with its `principalId` parameter set to the OIDC bootstrap's `principalId`
+   output, for example `az deployment sub create --location <region> --template-file infra/bootstrap/deployment-reader.bicep --parameters principalId=<principal-id>`.
+   It grants only `Microsoft.Resources/deployments/read` at subscription scope
+   so `azd env refresh` can read subscription deployment outputs; those outputs
+   must not contain secrets. Repeat with a different identity/group for the other
+   environment.
 4. Configure GitHub Environments `test` and `prod` to allow **protected branches
    only** (main is protected). `prod` must require human reviewers, prevent
    self-review, and disable administrator bypass. Leave test ungated for automatic
@@ -125,7 +133,12 @@ for protected GitHub Environment configuration and human review.
    grant explicit runtime table permissions; AuditEvent must be insert-only.
    Object-ID/SID user creation avoids granting Graph Directory Readers.
 9. After the above approval/setup, an authorized operator can run `azd up`.
-   It provisions resources, runs the SQL grant hook and deploys both services.
+   It provisions resources, removes obsolete `approved-*` SQL firewall rules,
+   verifies the remaining approved rules, runs the SQL grant hook and deploys
+   both services. The reconciliation preserves other rule names, including
+   temporary migration rules. If provisioning or reconciliation fails, inspect
+   and remove obsolete `approved-*` rules manually or retry approved provisioning
+   before treating removed addresses as revoked.
    SQL firewall/administrator propagation can require an explicit retry of the
    failed hook; errors are not ignored. The initial public .NET sample image is
    replaced by azd's actual API image; repeat provisioning preserves
@@ -141,7 +154,8 @@ plan; this story's offline compilation does not constitute cloud validation.
 `deploy.yml` accepts only **successful CI push runs from main in this repository**.
 It checks out that exact SHA, not a moving branch and not PR artifacts. The
 reusable workflow repeats the trust check. Jobs have read-only contents and
-job-scoped OIDC write; Actions are pinned to immutable commits. Deployments are
+job-scoped OIDC write and Actions read (for environment protection checks);
+Actions are pinned to immutable commits. Deployments are
 serialized without canceling a running migration.
 
 The test environment deploys first; prod uses the same successful SHA after
@@ -189,6 +203,7 @@ From `dogfight`:
 node --test tests/deployment/*.test.mjs
 az bicep build --file infra/main.bicep --outfile <temporary-output.json>
 az bicep build --file infra/bootstrap/oidc.bicep --outfile <temporary-bootstrap.json>
+az bicep build --file infra/bootstrap/deployment-reader.bicep --outfile <temporary-reader.json>
 dotnet tool restore
 pwsh scripts/migrate.ps1 -VerifyOnly
 make build

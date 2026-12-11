@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 30
     environment: ${{ inputs.environment }}
     permissions:
+      actions: read
       contents: read
       id-token: write
     defaults:
