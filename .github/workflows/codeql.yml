@@ -1,0 +1,87 @@
+name: CodeQL
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "15 9 * * 1"
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - csharp
+          - javascript-typescript
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-extended
+          build-mode: ${{ matrix.language == 'javascript-typescript' && 'none' || 'manual' }}
+          source-root: dogfight
+
+      - name: Install .NET 10
+        if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: dogfight/global.json
+
+      - name: Install Node 22
+        if: matrix.language == 'csharp'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dogfight/package-lock.json
+
+      - name: Build for analysis
+        if: matrix.language == 'csharp'
+        working-directory: dogfight
+        run: |
+          dotnet restore Dogfight.sln --locked-mode
+          npm ci
+          dotnet build Dogfight.sln --configuration Release --no-restore
+          npm run build --workspace src/web
+
+      - name: Perform CodeQL analysis
+        id: analyze
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+
+      - name: Block high and critical CodeQL findings
+        env:
+          SARIF_DIRECTORY: ${{ steps.analyze.outputs.sarif-output }}
+        run: |
+          if [ -z "$SARIF_DIRECTORY" ] || [ ! -d "$SARIF_DIRECTORY" ]; then
+            echo "Missing CodeQL SARIF directory"
+            exit 1
+          fi
+          shopt -s nullglob
+          reports=("$SARIF_DIRECTORY"/*.sarif)
+          if [ ${#reports[@]} -eq 0 ]; then
+            echo "No CodeQL SARIF reports found"
+            exit 1
+          fi
+          for report in "${reports[@]}"; do
+            jq -e '
+              [.runs[] | [(.tool.driver.rules // [])[], (.tool.extensions[]?.rules // [])[]] as $rules |
+               .results[]? | .ruleId as $id |
+               $rules[] | select(.id == $id) | .properties."security-severity" // "0" |
+               tonumber | select(. >= 7)] | length == 0
+            ' "$report" || { echo "High or critical CodeQL findings in $report"; exit 1; }
+          done

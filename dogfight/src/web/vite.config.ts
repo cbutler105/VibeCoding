@@ -7,5 +7,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}'],
+      reportsDirectory: '../../artifacts/coverage/web',
+      reporter: ['text', 'json-summary', 'lcov'],
+    },
   },
 })
