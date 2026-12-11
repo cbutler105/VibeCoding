@@ -1,0 +1,25 @@
+name: dogfight
+metadata:
+  template: dogfight@0.1.0
+
+infra:
+  provider: bicep
+  path: infra
+
+services:
+  api:
+    project: ./src/Dogfight.Api
+    language: csharp
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: ../..
+  web:
+    project: ./src/web
+    language: js
+    host: staticwebapp
+    dist: dist
+    hooks:
+      predeploy:
+        shell: sh
+        run: npm run build

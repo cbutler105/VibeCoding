@@ -11,5 +11,6 @@
 .env
 .env.*
 !.env.example
+.azure/
 *.user
 .DS_Store

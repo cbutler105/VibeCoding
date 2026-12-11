@@ -1,0 +1,12 @@
+.git
+.azure
+.devcontainer
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/TestResults
+**/coverage
+docs
+tests
+assets
