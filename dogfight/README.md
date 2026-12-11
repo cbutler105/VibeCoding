@@ -102,6 +102,11 @@ URLs; organization-specific tarball URLs would bypass that registry selection.
   working-directory and cache/SDK paths checked locally. Its execution on GitHub
   remains unverified until the workflow is committed, pushed, and run.
 
+Copilot code review falls back to the same setup workflow when no separate
+`copilot-code-review.yml` is present. Each setup command explicitly enters
+`dogfight`; do not replace this with job-level working-directory defaults, which
+were not applied by the review runner in run `48817532106`.
+
 US-0.1 implementation and container acceptance are verified and ready for review.
 It is not closed or merged: human review and GitHub setup-workflow execution
 remain pending. The CI pipeline and test-environment deployment are separate
