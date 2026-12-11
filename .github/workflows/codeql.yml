@@ -62,4 +62,27 @@ jobs:
           npm run build --workspace src/web
 
       - name: Perform CodeQL analysis
+        id: analyze
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+
+      - name: Block high and critical CodeQL findings
+        env:
+          SARIF_DIRECTORY: ${{ steps.analyze.outputs.sarif-output }}
+        run: |
+          if [ -z "$SARIF_DIRECTORY" ] || [ ! -d "$SARIF_DIRECTORY" ]; then
+            echo "Missing CodeQL SARIF directory"
+            exit 1
+          fi
+          shopt -s nullglob
+          reports=("$SARIF_DIRECTORY"/*.sarif)
+          if [ ${#reports[@]} -eq 0 ]; then
+            echo "No CodeQL SARIF reports found"
+            exit 1
+          fi
+          for report in "${reports[@]}"; do
+            jq -e '
+              [.runs[] | .tool.driver.rules as $rules | .results[]? | .ruleId as $id |
+               $rules[] | select(.id == $id) | .properties."security-severity" // "0" |
+               tonumber | select(. >= 7)] | length == 0
+            ' "$report" || { echo "High or critical CodeQL findings in $report"; exit 1; }
+          done

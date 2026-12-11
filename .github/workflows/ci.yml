@@ -86,19 +86,21 @@ jobs:
 
           $backendCovered = $domainMetrics.Covered + $apiMetrics.Covered
           $backendValid = $domainMetrics.Valid + $apiMetrics.Valid
-          $backendCoverage = if ($backendValid -eq 0) { 100.0 } else { [math]::Round(($backendCovered * 100.0) / $backendValid, 2) }
-          $domainCoverage = if ($domainMetrics.Valid -eq 0) { 100.0 } else { [math]::Round(($domainMetrics.Covered * 100.0) / $domainMetrics.Valid, 2) }
+          $backendCoverage = if ($backendValid -eq 0) { 100.0 } else { ($backendCovered * 100.0) / $backendValid }
+          $domainCoverage = if ($domainMetrics.Valid -eq 0) { 100.0 } else { ($domainMetrics.Covered * 100.0) / $domainMetrics.Valid }
 
           $webSummary = Get-Content -Raw -Path $webCoverageSummaryPath | ConvertFrom-Json
-          $webCoverage = [double] $webSummary.total.lines.pct
+          $webCovered = [long] $webSummary.total.lines.covered
+          $webValid = [long] $webSummary.total.lines.total
+          $webCoverage = if ($webValid -eq 0) { 100.0 } else { ($webCovered * 100.0) / $webValid }
 
-          Write-Host "Backend line coverage: $backendCoverage%"
-          Write-Host "Domain line coverage: $domainCoverage%"
-          Write-Host "Web line coverage: $webCoverage%"
+          Write-Host "Backend line coverage: $([math]::Round($backendCoverage, 2))%"
+          Write-Host "Domain line coverage: $([math]::Round($domainCoverage, 2))%"
+          Write-Host "Web line coverage: $([math]::Round($webCoverage, 2))%"
 
-          if ($backendCoverage -lt 85) { throw "Back-end line coverage gate failed: $backendCoverage% < 85%" }
-          if ($domainCoverage -lt 100) { throw "Domain line coverage gate failed: $domainCoverage% < 100%" }
-          if ($webCoverage -lt 80) { throw "Front-end line coverage gate failed: $webCoverage% < 80%" }
+          if (($backendValid -gt 0) -and ($backendCovered * 100 -lt $backendValid * 85)) { throw "Back-end line coverage gate failed: $backendCoverage% < 85%" }
+          if (($domainMetrics.Valid -gt 0) -and ($domainMetrics.Covered -lt $domainMetrics.Valid)) { throw "Domain line coverage gate failed: $domainCoverage% < 100%" }
+          if (($webValid -gt 0) -and ($webCovered * 100 -lt $webValid * 80)) { throw "Front-end line coverage gate failed: $webCoverage% < 80%" }
 
       - name: Lint, type-check, and format
         run: make lint
