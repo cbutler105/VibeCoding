@@ -36,7 +36,7 @@ Before choosing any technology, we reduced the problem to what is actually true:
 | Identity | **Microsoft Entra External ID** (email one-time passcode for players; passkey or MFA for admins) | No passwords to store. Free tier covers a club. |
 | Email | **Azure Communication Services Email** + outbox table | Reliable sends that never block finalizing. |
 | Hosting | **Azure Static Web Apps** (front end) + **Azure Container Apps** (API, scale to zero) | Low cost, PR preview environments and managed TLS. |
-| Database | **Azure SQL Database serverless** (auto-pause) | Point-in-time restore and encryption at rest by default. |
+| Database | **Azure SQL Database serverless** (auto-pause disabled for weekly LTR) | Point-in-time restore and encryption at rest by default; compute is billed continuously. |
 | Secrets | **Key Vault + Managed Identity** | Passwordless connection to SQL. No secrets in the repo. |
 | Observability | **OpenTelemetry → Application Insights** | Traces, logs and alerts with PII scrubbed. |
 | Infrastructure as code | **Bicep + Azure Developer CLI (`azd`)** | Repeatable environments. `azd up` for dev. |
