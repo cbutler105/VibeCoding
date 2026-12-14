@@ -31,6 +31,7 @@
 
 **US-0.3 Infrastructure as code and deployment** (M, L)
 *As the product owner, I want environments created from code so that dev, test and prod are identical and reproducible.*
+- **Status:** offline implementation validated in draft PR #6 (story #5), stacked on US-0.2 (#4), which still requires human approval/merge. Build/tests/lint, infrastructure checks, CodeQL and dependency review pass. No cloud provisioning/deployment or cost approval. See [deployment runbook](DEPLOYMENT.md). Live acceptance and human review remain required; the story is not closed.
 - **Given** `azd up` **then** the following are created: Static Web App, Container Apps environment + app, Azure SQL serverless, Key Vault, ACS Email, App Insights and a user-assigned managed identity.
 - **Given** a merge to `main` **then** the app deploys to *test* automatically, and to *prod* after manual approval (GitHub Environment protection).
 - Tasks: [ ] `infra/main.bicep` + modules [ ] `azure.yaml` [ ] GitHub OIDC federated credential [ ] `deploy.yml` with environments [ ] EF migrations as a deployment step (idempotent script, reviewed) [ ] smoke test after deploy
@@ -213,7 +214,7 @@
 ## Epic E12: Security, audit, operations and go-live
 **US-12.1 Audit log** (M, M) · NFR-10 — middleware / EF interceptor writing `AuditEvent`; admin audit viewer filtered by game.
 **US-12.2 Security hardening** (M, M) — all tasks in [SECURITY_PLAN.md §5](SECURITY_PLAN.md#5-security-tasks-backlog).
-**US-12.3 Observability** (M, S) — OpenTelemetry, dashboards, alerts (5xx rate, p95 latency, email failures, DB auto-pause wake time).
+**US-12.3 Observability** (M, S) — OpenTelemetry, dashboards, alerts (5xx rate, p95 latency, email failures, DB performance).
 **US-12.4 Performance and load test** (M, S) — k6 script: 120 virtual users for 30 minutes on a production-like environment; NFR-04 thresholds.
 **US-12.5 Backup and restore drill** (M, S) — restore point-in-time to a new database and verify the row counts.
 **US-12.6 User acceptance test (UAT) and pilot** (M, M) — run one real Saturday game in parallel with paper; compare results 100%.

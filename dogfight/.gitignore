@@ -13,3 +13,6 @@
 !.env.example
 *.user
 .DS_Store
+.azure/
+artifacts/
+infra/*.json.tmp
