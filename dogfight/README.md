@@ -184,6 +184,15 @@ Sprint 0 stories, US-0.2 and US-0.3.
 | `.github/pull_request_template.md`, `ISSUE_TEMPLATE/` | Enforce the Definition of Done on every PR and story |
 | `.vscode/mcp.json` | MCP servers: GitHub, Microsoft Learn, Playwright, Azure |
 
+| `.github/agents/planner.agent.md` | Refines stories + Given/When/Then acceptance criteria | Issues / planning docs |
+| `.github/agents/architect.agent.md` | Design notes and ADRs | `docs/` only |
+| `.github/agents/test-engineer.agent.md` | Writes failing tests first (red) | Test folders + minimal stubs |
+| `.github/agents/tdd-developer.agent.md` | Makes tests pass, refactors (green/refactor) | Production code (never tests) |
+| `.github/agents/code-reviewer.agent.md` | Correctness, TDD integrity, design review | Read-only |
+| `.github/agents/security-reviewer.agent.md` | OWASP / secrets / dependency review | Read-only |
+| `.github/agents/devops.agent.md` | CI gates, pipeline, dev environment | CI/build files only |
+| `.github/agents/project-manager.agent.md` | Flow tracking, blockers, status reports | Labels/comments only |
+
 ## Screens (prototype mockups)
 | | |
 |---|---|
@@ -192,3 +201,26 @@ Sprint 0 stories, US-0.2 and US-0.3.
 | ![Full ICC card](docs/mockups/08-scorecard-full-light.png) | ![Course & awards](docs/mockups/04-course-awards-light.png) |
 
 All screens: `01-home` (light/dark) • `02-players` • `03-game-setup` • `04-course-awards` • `05-scorecard-mobile` (light + dark) • `06-leaderboard` (light/dark) • `07-payouts` • `08-scorecard-full` (ICC card layout). Course values are the real ICC card; player names and numbers are fictional.
+
+## Install
+1. Copy the `.github` folder into the root of your repository.
+2. Fill in the **Stack** section of `.github/copilot-instructions.md` (language, test framework, commands, folders).
+3. Commit on a branch, open a PR, merge to the default branch.
+4. Refresh https://github.com/copilot/agents. The agents appear in the agent dropdown; in VS Code they appear in the chat agent picker.
+
+## Before you rely on it
+- **Tool names:** verify the `tools:` aliases against GitHub's "Custom agents configuration" docs for your environment. `github/*` assumes the GitHub MCP server is available; remove it if not.
+- **Enforce in CI, not just prompts:** have the **devops** agent set up required checks (tests, coverage threshold, lint, security scan), branch protection, required human approval, and CODEOWNERS on test folders.
+- **Command-line subagents:** repo instructions are not passed to custom subagents by default, so each agent file repeats its critical rules.
+
+## Workflow per story
+1. **planner** → acceptance criteria, label `ready-for-tests`
+2. **architect** (only if structural) → design note
+3. **test-engineer** → failing tests
+4. **tdd-developer** → passing code + PR
+5. CI gates run
+6. **code-reviewer** + **security-reviewer** comment
+7. Human approves and merges
+8. **project-manager** → status reports across the backlog
+
+Pilot on one small story first; tighten the instructions where an agent drifted, then scale.
