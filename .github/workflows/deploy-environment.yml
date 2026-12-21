@@ -77,7 +77,7 @@ jobs:
           global-json-file: dogfight/global.json
 
       - name: Install azd
-        uses: Azure/setup-azd@e7754ad0a4112ddb61803c7d3d809ab7aa9b95a4 # v2
+        uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2
         with:
           version: 1.40.2
 
